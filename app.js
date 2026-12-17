@@ -243,7 +243,7 @@ function updateDashboardSummary(){
   if(prodStates.includes('returned_to_shift'))productionState='Returned';
   else if(prodStates.includes('pending_manager')||prodStates.includes('reviewed_by_general'))productionState='Approval Waiting';
   else if(prodStates.includes('submitted_to_general'))productionState='Review Waiting';
-  else if(unitKeys.size===3&&prodStates.every(x=>x==='approved'))productionState='Completed';
+  else if(unitKeys.size===3&&prodStates.every(x=>['approved','consolidated_by_general'].includes(x)))productionState='Completed';
   else productionState='In Progress';
  }
  const openingState=openingComplete?'Completed':'Pending';
@@ -299,7 +299,7 @@ function renderUnifiedDailyTable(root,forceView=false){
  const heads=van?['Item','U1 Opening (MT)','U2 Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)']:['Item','Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)'];
  const thead=document.createElement('thead'),hr=document.createElement('tr');heads.forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.append(th);});thead.append(hr);table.append(thead);
  const body=document.createElement('tbody');
- const latestProd=(u,item)=>todayRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===u&&x.values?.[item]!=null&&x.status!=='returned_to_shift').slice(-1)[0];
+ const latestProd=(u,item)=>todayRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===u&&x.values?.[item]!=null&&['submitted_to_general','reviewed_by_general'].includes(x.status)).slice(-1)[0];
  const cell=(tr,value,canEdit,item,key)=>{
   const td=document.createElement('td');
   if(canEdit){const input=document.createElement('input');input.type='number';input.min='0';input.step='0.001';input.inputMode='decimal';input.className='qty-input';input.dataset.item=item;input.dataset.key=key;input.value=value!==''&&value!=null?String(value):'';input.placeholder='0.000';inputs.push(input);td.append(input);}
@@ -342,6 +342,7 @@ function renderUnifiedDailyTable(root,forceView=false){
    ['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{
     const key='u'+(i+1)+'Production',values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===key);values[item]=input&&input.value!==''?num(input.value):null;});
     if(Object.values(values).some(v=>v!==null))saveRecord('sfc_production_samples',{date,feed:activeFeed,unit:u,employee,entryType:'Production Entry',values,status:'pending_manager',reviewedByGeneral:true,submittedAt:stamp,updatedAt:stamp,sentToManagerAt:stamp});
+    const all=readRecords('sfc_production_samples');all.forEach(row=>{if(row.date===date&&row.feed===activeFeed&&row.unit===u&&row.status==='submitted_to_general'){row.status='consolidated_by_general';row.reviewedByGeneral=true;row.reviewedAt=stamp;}});localStorage.setItem('sfc_production_samples',JSON.stringify(all));
    });
   }
   showDashboard();updateDashboardSummary();
