@@ -941,3 +941,19 @@ main{padding-bottom:66px!important}
  #roleScreen .role-card b{font-size:20px!important;line-height:1.18!important}
  #roleScreen .role-card small{font-size:14px!important;line-height:1.25!important}
 }
+
+
+/* v45: ensure hidden screens and hidden role groups never leak through display overrides */
+[hidden],
+.screen[hidden],
+#roleScreen [hidden],
+#dashboardScreen[hidden],
+#detailScreen[hidden]{
+ display:none!important;
+}
+#roleScreen .section-role-group[hidden],
+#roleScreen .role-grid[hidden],
+#roleScreen #roleGrid[hidden],
+#roleScreen #subRoleArea[hidden]{
+ display:none!important;
+}
