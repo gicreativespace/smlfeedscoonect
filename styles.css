@@ -139,3 +139,38 @@
 
 /* Clear production permissions in the shared Day Report */
 .entry-submit .qty-input{min-width:72px}.entry-submit .entry-form-heading span{color:var(--teal);font-weight:800}.feed-table thead th{white-space:normal;min-width:88px}.feed-table tbody td:has(.qty-input){background:#F3FBFC}
+
+/* Section-first home screen and focused production role selection */
+.section-role-group{margin-top:22px}
+.section-group-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px}
+.section-group-heading span{font-size:10px;font-weight:900;letter-spacing:1.8px;color:var(--teal)}
+.section-group-heading small{font-size:11px;color:var(--muted)}
+.leadership-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.leadership-grid .role-card{min-height:132px;background:linear-gradient(145deg,#F0FAFC,#fff);border-color:#CDE8ED}
+.operations-group{padding-top:19px;border-top:1px solid var(--line)}
+.production-section-card{background:linear-gradient(145deg,#E8F8FA,#fff);border-color:#A9DDE5}
+.subrole-area{padding:22px;background:linear-gradient(145deg,#F2FAFB,#fff)}
+.subrole-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.subrole-kicker{font-size:10px;font-weight:900;letter-spacing:1.7px;color:var(--teal)}
+.subrole-back{border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--teal);padding:8px 11px;font:800 12px 'Nunito Sans',Arial,sans-serif;cursor:pointer}
+.production-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+.production-role-card{display:flex;align-items:center;gap:13px;min-width:0;padding:18px;border:1px solid #D6E9ED;border-radius:16px;background:#fff;text-align:left;color:var(--ink);cursor:pointer;box-shadow:0 8px 22px rgba(8,91,112,.055);transition:.18s}
+.production-role-card:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 12px 26px rgba(8,91,112,.1)}
+.production-role-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:#E2F5F7;color:var(--teal);font-size:23px;font-weight:900}
+.production-role-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.production-role-copy b{font-size:15px}
+.production-role-copy small{color:var(--teal);font-size:11px;font-weight:800}
+.production-role-copy em{color:var(--muted);font-size:10px;font-style:normal;line-height:1.35}
+.production-role-arrow{margin-left:auto;color:var(--teal);font-size:20px}
+.production-name-field{margin:16px 0}
+.production-continue{min-width:220px}
+.select-unit-heading{margin-top:18px!important;font-size:14px}
+@media(max-width:600px){
+ .section-role-group{margin-top:18px}
+ .leadership-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .leadership-grid .role-card{min-height:120px}
+ .production-role-grid{grid-template-columns:1fr}
+ .production-role-card{padding:16px}
+ .subrole-area{padding:16px}
+}
+@media(max-width:390px){.leadership-grid{grid-template-columns:1fr}.leadership-grid .role-card{min-height:105px}}
