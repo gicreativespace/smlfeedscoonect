@@ -90,7 +90,7 @@ function getProduction(feed,item){
 function getSales(feed,item){return todayRows('sfc_sales_samples').filter(x=>x.feed===feed&&x.item===item).reduce((s,x)=>s+num(x.quantity),0)}
 function renderShiftReports(root){
  makeHead(root,'GENERAL INCHARGE','Shift Production Review','Review reports submitted by all Unit and Shift Incharges.');
- const rows=todayRows('sfc_production_samples').filter(x=>['submitted_to_general','returned_to_shift'].includes(x.status||'submitted_to_general'));
+ const rows=todayRows('sfc_production_samples').filter(x=>(x.status||'submitted_to_general')==='submitted_to_general');
  const box=document.createElement('div');box.className='transaction-list';const h=document.createElement('h3');h.textContent='Reports waiting for review ('+rows.length+')';box.append(h);
  rows.slice().reverse().forEach(r=>{const row=document.createElement('div');row.className='transaction-row';const label=document.createElement('span');label.textContent=r.feed+' · '+r.unit+' · '+r.shift+' · '+r.employee+' · '+statusLabel(r.status||'submitted_to_general');const accept=document.createElement('button');accept.type='button';accept.className='secondary-btn';accept.textContent='Accept';accept.onclick=()=>changeProdStatus(r.recordId,'reviewed_by_general');const back=document.createElement('button');back.type='button';back.className='secondary-btn';back.textContent='Return';back.onclick=()=>changeProdStatus(r.recordId,'returned_to_shift');row.append(label,accept,back);box.append(row);});
  if(!rows.length){const p=document.createElement('p');p.className='muted small';p.textContent='No reports are waiting for review.';box.append(p);}root.append(box);
@@ -130,7 +130,7 @@ function renderDailyReport(root){
   const tr=document.createElement('tr');values.forEach((v,i)=>{const td=document.createElement(i===0?'th':'td');if(i===0)td.scope='row';td.textContent=i===0?v:num(v).toLocaleString('en-IN',{maximumFractionDigits:2});if(i===values.length-1)td.className='closing-value';tr.append(td)});tbody.append(tr);
  });
  table.append(tbody);wrap.append(table);root.append(wrap);
- const note=document.createElement('p');note.className='report-footnote';note.textContent='Today’s locally saved development entries only. Final approval and shared cloud data will be connected with Firebase later.';root.append(note);
+ const note=document.createElement('p');note.className='report-footnote';note.textContent='Production appears here only after Manager approval. Opening and Sales figures are local development entries; cloud sharing will be connected with Firebase later.';root.append(note);
 }
 function renderProductionEntry(root,title){
  const unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'Unit 1',savedShift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'';
