@@ -63,7 +63,7 @@ function showDashboard(){
   const detail=document.createElement('span');detail.textContent=desc;
   btn.append(ic,name,detail);btn.addEventListener('click',()=>openDetail(title,desc));workspaceGrid.appendChild(btn);
  });
- if(role==='Shift Incharge'&&!localStorage.getItem('sfc_shift_'+factoryDayKey()))openDetail('Role Entry','Select today’s Shift and enter Production for all Units.');
+
 }
 function choiceButtons(items,onChoose){const row=document.createElement('div');row.className='choice-row';items.forEach(item=>{const b=document.createElement('button');b.className='choice-btn';b.textContent=item;b.onclick=()=>onChoose(item);row.appendChild(b)});return row;}
 function chooseRole(role){
@@ -338,25 +338,20 @@ function renderUnifiedDailyTable(root,forceView=false){
  const legacyUnit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'';
  const employeeName=selectedPath.includes('General Incharge')?(selectedPath[2]||''):(shiftProduction?(selectedPath[2]||''):(managerProduction?'Manager':''));
  const production=shiftProduction||generalProduction||managerProduction;
- const assignment=window.sfcProductionAssignment&&window.sfcProductionAssignment.date===dayKey?window.sfcProductionAssignment:{date:dayKey,shift:''};
+ const assignment={date:dayKey,shift:'General'};
  const vannamei=activeFeed==='Vannamei';
- const selectedShift=production?assignment.shift:(selectedPath.find(x=>/^Shift [123]$/.test(x))||'');
+ const selectedShift=production?'General':(selectedPath.find(x=>/^Shift [123]$/.test(x))||'');
  const editable=godown||salesMode||production;
  makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
  if(forceView&&['Godown','Sales','Shift Incharge','General Incharge','Manager'].includes(role)){
   const entry=document.createElement('button');entry.type='button';entry.className='entry-icon-btn';entry.innerHTML='<span aria-hidden="true">✎</span><b>Entry</b>';
   entry.setAttribute('aria-label','Open role-specific entry');
-  entry.onclick=()=>openDetail('Role Entry','Update Production directly for all Units');
+  entry.onclick=()=>{root.innerHTML='';renderUnifiedDailyTable(root,false);};
   root.append(entry);
  }
  makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
  if(production){
-  const assignmentPanel=document.createElement('section');assignmentPanel.className='production-assignment-panel';
-  assignmentPanel.innerHTML='<div class="production-assignment-heading"><b>Production Entry</b><span>'+(vannamei?'All three Unit production columns can be updated together.':'Monodon has one combined Production column.')+'</span></div><div class="production-assignment-fields"><label>Shift<select id="productionShiftSelect"><option value="">Select Shift</option><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select></label></div>';
-  root.append(assignmentPanel);
-  const shiftSelect=assignmentPanel.querySelector('#productionShiftSelect');shiftSelect.value=selectedShift||'';
-  shiftSelect.addEventListener('change',()=>{window.sfcProductionAssignment={date:dayKey,shift:shiftSelect.value};root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
-  if(!selectedShift){const hint=document.createElement('p');hint.className='production-assignment-hint';hint.textContent='Select Shift to enable Production entry.';root.append(hint);}
+  const assignmentNote=document.createElement('p');assignmentNote.className='production-assignment-hint';assignmentNote.textContent=vannamei?'Update all three Vannamei Unit production columns in one report.':'Update the combined Monodon production column in one report.';root.append(assignmentNote);
  }
  const data=feedData[activeFeed],van=activeFeed==='Vannamei';
  const salesRows=factoryRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
@@ -417,13 +412,17 @@ function renderUnifiedDailyTable(root,forceView=false){
     const key=vannamei?'u'+(index+1)+'Production':'totalProduction',values={};
     data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===key);values[item]=input&&input.value!==''?num(input.value):null;});
     if(!Object.values(values).some(value=>value!==null))return;
-    const existing=factoryRows('sfc_production_samples').find(x=>x.date===date&&x.feed===activeFeed&&x.unit===recordUnit&&x.shift===selectedShift&&x.employee===employee);
-    const record={date,feed:activeFeed,unit:recordUnit,shift:selectedShift,employee,entryType:'Production Entry',values,status:'approved',approvedAt:stamp,submittedAt:stamp,updatedAt:stamp};
+    const existing=factoryRows('sfc_production_samples').filter(x=>x.date===date&&x.feed===activeFeed&&x.unit===recordUnit&&((x.shift||'General')===selectedShift)).slice(-1)[0];
+    const record={date,feed:activeFeed,unit:recordUnit,shift:selectedShift,employee,entryType:'Production Entry',values,status:'approved',approvedAt:stamp,submittedAt:existing?.submittedAt||stamp,updatedAt:stamp};
     if(existing)updateRecord('sfc_production_samples',existing.recordId,record);else saveRecord('sfc_production_samples',record);
    });
    window.sfcProductionAssignment=null;
   }
-  showDashboard();updateDashboardSummary();
+  feedback.textContent='Production report updated successfully.';
+  submit.textContent='Updated ✓';
+  inputs.forEach(input=>input.value='');
+  updateDashboardSummary();
+  setTimeout(()=>showDashboard(),650);
  };
  root.append(form);
  const note=document.createElement('p');note.className='report-footnote';
