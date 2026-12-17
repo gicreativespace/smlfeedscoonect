@@ -658,12 +658,6 @@ function renderPowerReportList(root,mode='combined'){
    const latest=list[list.length-1];
    const run750=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg750Run),0));
    const run180=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg180Run),0));
-   const overview=document.createElement('div');overview.className='power-month-overview';
-   [['REPORT DAYS',String(list.length),'Days'],['APEPDCL',powerFmt(sum('dayUnits'),2),'Units'],['SOLAR',powerFmt(sum('dayGeneration'),2),'Units'],['TOTAL DG',powerFmt(sum('totalDgUnits'),2),'Units']].forEach(([label,value,unit])=>{
-    const card=document.createElement('div');card.className='power-month-kpi';
-    const name=document.createElement('span');name.textContent=label;const number=document.createElement('b');number.textContent=value;const suffix=document.createElement('small');suffix.textContent=unit;card.append(name,number,suffix);overview.append(card);
-   });
-   summary.append(overview);
    const section=(headingText,subtitle,items)=>{
     const panel=document.createElement('section');panel.className='power-view-section power-month-section';
     const top=document.createElement('div');top.className='power-month-section-head';const h=document.createElement('h3');h.textContent=headingText;const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=subtitle;top.append(h,p);
@@ -671,13 +665,15 @@ function renderPowerReportList(root,mode='combined'){
     items.forEach(([label,value,unit=''])=>{const item=document.createElement('div');item.className='power-view-item power-month-metric';const name=document.createElement('span');name.textContent=label;const val=document.createElement('b');val.textContent=(typeof value==='number'?powerFmt(value,2):value)+(unit?' '+unit:'');item.append(name,val);grid.append(item);});
     panel.append(top,grid);summary.append(panel);
    };
-   section('01 · APEPDCL','Grid power',[
-    ['Day Units Consumption',sum('dayUnits'),'Units'],['Till Date Units Consumption',Number(latest.tillUnits||0),'Units'],
+   section('01 · APEPDCL','Grid power · Cumulative reading',[
+    ['Till Date Units Consumption',Number(latest.tillUnits||0),'Units'],
     ['MD Recorded · Max 2350 KVA',Math.max(...list.map(r=>Number(r.mdRecorded||0))),'KVA'],
     ['Power Cut Duration',minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.powerCutTime),0)),'HH:MM']
    ]);
-   section('02 · SOLAR','Solar generation',[
-    ['Total Day Generation',sum('dayGeneration'),'Units'],['Generation %',sum('dayGeneration')/4000*100,'%'],['Till Date Generation',Number(latest.tillGeneration||0),'Units']
+   const cumulativeSolarPercent=(Number(latest.tillGeneration||0)/(4000*list.length))*100;
+   section('02 · SOLAR','Cumulative solar generation',[
+    ['Till Date Generation',Number(latest.tillGeneration||0),'Units'],
+    ['Cumulative Generation %',cumulativeSolarPercent,'%']
    ]);
    section('03 · 750 KVA DG','Generator 1',[
     ['Run Time',run750,'HH:MM'],['DG Units',sum('dg750Units'),'Units'],['Diesel Consumption',sum('dg750Diesel'),'L']
