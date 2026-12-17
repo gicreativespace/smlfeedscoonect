@@ -111,11 +111,48 @@ if(entryStatusToggle){
 }
 
 document.getElementById('backBtn').onclick=showDashboard;
-function makeHead(root,kicker,title,subtitle){
+function latestEntryStamp(key){
+ const rows=todayRows(key);
+ return rows.reduce((latest,row)=>{const stamp=row.updatedAt||row.submittedAt;return stamp&&(!latest||Date.parse(stamp)>Date.parse(latest))?stamp:latest;},'');
+}
+function renderReportActivity(root){
+ const bar=document.createElement('section');bar.className='report-activity-bar';
+ const dateBox=document.createElement('div');dateBox.className='report-activity-date';
+ const dateLabel=document.createElement('span');dateLabel.className='report-activity-label';dateLabel.textContent='REPORT DATE';
+ const dateValue=document.createElement('strong');dateValue.textContent=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
+ const live=document.createElement('small');live.className='report-live-time';
+ dateBox.append(dateLabel,dateValue,live);bar.append(dateBox);
+ const categories=[
+  ['OPENING','sfc_stock_samples'],['PRODUCTION','sfc_production_samples'],['SALES','sfc_sales_samples']
+ ];
+ categories.forEach(([label,key])=>{
+  const item=document.createElement('div');item.className='report-activity-item';
+  const name=document.createElement('span');name.className='report-activity-label';name.textContent=label;
+  const time=document.createElement('strong');time.className='report-activity-time';
+  const status=document.createElement('small');status.className='report-activity-state';
+  const stamp=latestEntryStamp(key);
+  if(stamp){
+   time.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(stamp));
+   status.textContent='Updated';status.classList.add('is-updated');
+   time.dateTime=stamp;
+  }else{time.textContent='—';status.textContent='Not Updated';status.classList.add('is-not-updated');}
+  item.append(name,time,status);bar.append(item);
+ });
+ root.append(bar);
+}
+function updateReportLiveTimes(){
+ document.querySelectorAll('.report-live-time').forEach(node=>{
+  node.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date())+' · Live Time';
+ });
+}
+setInterval(updateReportLiveTimes,1000);
+function makeHead(root,kicker,title,subtitle,showActivity=true){
  const head=document.createElement('div');head.className='feed-report-head';
  const left=document.createElement('div');const tag=document.createElement('span');tag.className='report-kicker';tag.textContent=kicker;
  const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=subtitle;
  left.append(tag,h,p);const date=document.createElement('span');date.className='report-date';date.textContent=today;head.append(left,date);root.append(head);
+ if(showActivity)renderReportActivity(root);
+ updateReportLiveTimes();
 }
 function makeFeedSwitch(root,onChange){
  const sw=document.createElement('div');sw.className='feed-switch';
@@ -454,7 +491,7 @@ function appendMonthlyRunning(root,date,recordOverride=null){
  panel.append(grid);root.append(panel);
 }
 function renderPowerEntry(root,startEditingRecord=null){
- makeHead(root,'ELECTRICAL DEPARTMENT','Daily Power Report','One report per day · Monthly cumulative values calculate automatically.');
+ makeHead(root,'ELECTRICAL DEPARTMENT','Daily Power Report','One report per day · Monthly cumulative values calculate automatically.',false);
  const form=document.createElement('form');form.className='power-entry-form';
  const top=document.createElement('div');top.className='power-entry-date';
  const dateWrap=document.createElement('div');dateWrap.className='power-field';const label=document.createElement('label');label.textContent='Report Date (DD/MM/YYYY)';label.htmlFor='powerReportDate';const date=document.createElement('input');date.type='date';date.id='powerReportDate';date.name='date';date.value=dayKey;date.required=true;date.max=dayKey;dateWrap.append(label,date);top.append(dateWrap);
@@ -542,7 +579,7 @@ function renderPowerEntry(root,startEditingRecord=null){
  root.append(form);
 }
 function renderPowerReportDetail(root,record){
- makeHead(root,'DAILY POWER REPORT',powerDateLabel(record.date),'Submitted by '+(record.employee||'Electrical')+' · '+new Date(record.submittedAt).toLocaleString('en-IN'));
+ makeHead(root,'DAILY POWER REPORT',powerDateLabel(record.date),'Submitted by '+(record.employee||'Electrical')+' · '+new Date(record.submittedAt).toLocaleString('en-IN'),false);
  powerFields.forEach(group=>{
   const section=document.createElement('section');section.className='power-view-section';
   const h=document.createElement('h3');h.textContent=group.section;const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=group.subtitle;section.append(h,p);
@@ -569,7 +606,7 @@ function downloadPowerMonthExcel(month,records){
 }
 function renderPowerReportList(root){
  const rows=powerRecords();const currentMonth=monthKey(dayKey);const months=[...new Set(rows.map(x=>monthKey(x.date)))].sort().reverse();
- makeHead(root,'ELECTRICAL REPORTS','All Power Reports','Day-wise reports and monthly consolidated summaries · DD/MM/YYYY.');
+ makeHead(root,'ELECTRICAL REPORTS','All Power Reports','Day-wise reports and monthly consolidated summaries · DD/MM/YYYY.',false);
  const monthPanel=document.createElement('section');monthPanel.className='power-month-panel';
  const monthHead=document.createElement('div');monthHead.className='power-list-heading';const mh=document.createElement('h3');mh.textContent='Monthly Reports';const count=document.createElement('span');count.textContent=months.length+' months';monthHead.append(mh,count);monthPanel.append(monthHead);
  const monthTools=document.createElement('div');monthTools.className='power-month-tools';const monthSelect=document.createElement('select');monthSelect.className='power-month-select';months.forEach(m=>{const opt=document.createElement('option');opt.value=m;opt.textContent=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(m+'-01T00:00:00'));monthSelect.append(opt)});if(months.includes(currentMonth))monthSelect.value=currentMonth;const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='primary-btn power-excel-btn';exportBtn.textContent='Download Excel ↓';exportBtn.disabled=!months.length;exportBtn.onclick=()=>downloadPowerMonthExcel(monthSelect.value,rows.filter(r=>monthKey(r.date)===monthSelect.value));monthTools.append(monthSelect,exportBtn);monthPanel.append(monthTools);
