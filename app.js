@@ -256,48 +256,43 @@ function renderManagerApproval(root){
 }
 function renderLastUpdated(root){
  const sections=[
-  {key:'sfc_stock_samples',title:'Opening Stock',subtitle:'Godown · Opening entries',kind:'Opening Entry',group:x=>x.feed||'Feed'},
-  {key:'sfc_production_samples',title:'Production Reports',subtitle:'Shift Incharges · Unit & Shift reports',kind:'Production Entry',group:x=>(x.unit||'Unit')+' · '+(x.shift||'Shift')+' · '+(x.feed||'Feed')},
-  {key:'sfc_sales_samples',title:'Sales Reports',subtitle:'Sales team · Daily sales entries',kind:'Sale Entry',group:x=>x.feed||'Feed'}
+  {key:'sfc_stock_samples',title:'Opening Stock',group:x=>x.feed||'Feed',fallback:'Godown'},
+  {key:'sfc_production_samples',title:'Production',group:x=>(x.unit||'Unit')+' · '+(x.shift||'Shift')+' · '+(x.feed||'Feed'),fallback:'Shift Incharge'},
+  {key:'sfc_sales_samples',title:'Sales',group:x=>x.feed||'Feed',fallback:'Sales'}
  ];
+ const updates=[];
+ sections.forEach(section=>todayRows(section.key).forEach(row=>{
+  const stamp=row.updatedAt||row.submittedAt;if(!stamp)return;
+  updates.push({section:section.title,label:section.group(row),person:row.employee||section.fallback,
+   state:section.key==='sfc_production_samples'?statusLabel(row.status||'submitted_to_general'):'Submitted',
+   stamp});
+ }));
+ updates.sort((a,b)=>(Date.parse(b.stamp)||0)-(Date.parse(a.stamp)||0));
+ const latest=updates.slice(0,3);
  const wrap=document.createElement('section');wrap.className='report-updates-section';
  const heading=document.createElement('div');heading.className='report-updates-heading';
  const title=document.createElement('h3');title.textContent='Report Update Activity';
- const hint=document.createElement('span');hint.textContent='Today · Latest submission by section';
+ const hint=document.createElement('span');hint.textContent='Today · Latest 3 updates';
  heading.append(title,hint);wrap.append(heading);
- const grid=document.createElement('div');grid.className='report-updates-grid';
- sections.forEach(section=>{
-  const rows=todayRows(section.key).filter(x=>x.updatedAt||x.submittedAt);
-  const latestByGroup=new Map();
-  rows.forEach(row=>{
-   const key=section.group(row),stamp=Date.parse(row.updatedAt||row.submittedAt)||0;
-   if(!latestByGroup.has(key)||stamp>(Date.parse(latestByGroup.get(key).updatedAt||latestByGroup.get(key).submittedAt)||0))latestByGroup.set(key,row);
-  });
-  const card=document.createElement('article');card.className='report-update-card';
-  const cardHead=document.createElement('div');cardHead.className='report-update-card-head';
-  const name=document.createElement('b');name.textContent=section.title;
-  const count=document.createElement('span');count.className='report-update-count';count.textContent=rows.length?latestByGroup.size+' section(s)':'No entries';
-  cardHead.append(name,count);
-  const desc=document.createElement('p');desc.className='report-update-subtitle';desc.textContent=section.subtitle;
-  card.append(cardHead,desc);
-  const list=document.createElement('div');list.className='report-update-list';
-  const ordered=[...latestByGroup.entries()].sort((a,b)=>(Date.parse(b[1].updatedAt||b[1].submittedAt)||0)-(Date.parse(a[1].updatedAt||a[1].submittedAt)||0));
-  if(!ordered.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='Waiting for today’s report';list.append(empty);}
-  ordered.forEach(([label,row])=>{
-   const line=document.createElement('div');line.className='report-update-row';
-   const left=document.createElement('div');left.className='report-update-main';
-   const sectionName=document.createElement('strong');sectionName.textContent=label;
-   const person=document.createElement('span');person.textContent=row.employee|| (section.key==='sfc_stock_samples'?'Godown':section.key==='sfc_sales_samples'?'Sales':'Shift Incharge');
-   left.append(sectionName,person);
-   const right=document.createElement('div');right.className='report-update-meta';
-   const state=document.createElement('span');state.className='report-update-state';state.textContent=section.key==='sfc_production_samples'?statusLabel(row.status||'submitted_to_general'):'Submitted';
-   const stamp=row.updatedAt||row.submittedAt,when=document.createElement('time');when.dateTime=stamp;
-   when.textContent=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(stamp));
-   right.append(state,when);line.append(left,right);list.append(line);
-  });
-  card.append(list);grid.append(card);
+ const card=document.createElement('article');card.className='report-update-card';
+ const cardHead=document.createElement('div');cardHead.className='report-update-card-head';
+ const name=document.createElement('b');name.textContent='Recent Activity';
+ const count=document.createElement('span');count.className='report-update-count';count.textContent=latest.length+' of 3';
+ cardHead.append(name,count);card.append(cardHead);
+ const list=document.createElement('div');list.className='report-update-list';
+ if(!latest.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No Recent Updates';list.append(empty);}
+ else latest.forEach(update=>{
+  const line=document.createElement('div');line.className='report-update-row';
+  const left=document.createElement('div');left.className='report-update-main';
+  const sectionName=document.createElement('strong');sectionName.textContent=update.section+' · '+update.label;
+  const person=document.createElement('span');person.textContent=update.person;left.append(sectionName,person);
+  const right=document.createElement('div');right.className='report-update-meta';
+  const state=document.createElement('span');state.className='report-update-state';state.textContent=update.state;
+  const when=document.createElement('time');when.dateTime=update.stamp;
+  when.textContent=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(update.stamp));
+  right.append(state,when);line.append(left,right);list.append(line);
  });
- wrap.append(grid);root.append(wrap);
+ card.append(list);wrap.append(card);root.append(wrap);
 }
 function updateDashboardSummary(){
  const detail=document.getElementById('dashboardEntryStatusDetails');
