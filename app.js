@@ -11,7 +11,7 @@ function setActiveScreen(activeScreen){
  [roleScreen,dashboardScreen,detailScreen].forEach(screen=>{
   const active=screen===activeScreen;
   screen.hidden=!active;
-  screen.style.setProperty('display',active?'block':'none','important');
+  screen.style.removeProperty('display');
   screen.setAttribute('aria-hidden',String(!active));
   screen.inert=!active;
  });
@@ -149,29 +149,26 @@ function latestEntryStamp(key){
 }
 function renderReportActivity(root){
  const bar=document.createElement('section');bar.className='report-activity-bar';
-
+ const top=document.createElement('div');top.className='report-activity-top';
  const dateBox=document.createElement('div');dateBox.className='report-activity-date';
  const dateLabel=document.createElement('span');dateLabel.className='report-activity-label';dateLabel.textContent='REPORT DATE';
  const dateValue=document.createElement('strong');dateValue.textContent=today;
- const liveTime=document.createElement('small');liveTime.className='report-live-time';
- const updateLiveTime=()=>{liveTime.textContent='Live Time · '+new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date());};
+ dateBox.append(dateLabel,dateValue);
+ const timeBox=document.createElement('div');timeBox.className='report-activity-live';
+ const timeLabel=document.createElement('span');timeLabel.className='report-activity-label';timeLabel.textContent='LIVE TIME';
+ const liveTime=document.createElement('strong');liveTime.className='report-live-time';
+ const updateLiveTime=()=>{liveTime.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date());};
  updateLiveTime();setInterval(updateLiveTime,1000);
- dateBox.append(dateLabel,dateValue,liveTime);bar.append(dateBox);
-
- const categories=[
-  ['OPENING','sfc_stock_samples'],['PRODUCTION','sfc_production_samples'],['SALES','sfc_sales_samples']
- ];
+ timeBox.append(timeLabel,liveTime);top.append(dateBox,timeBox);bar.append(top);
+ const categories=[['OPENING','sfc_stock_samples'],['PRODUCTION','sfc_production_samples'],['SALES','sfc_sales_samples']];
  categories.forEach(([label,key])=>{
   const item=document.createElement('div');item.className='report-activity-item';
   const name=document.createElement('span');name.className='report-activity-label';name.textContent=label;
   const time=document.createElement('strong');time.className='report-activity-time';
   const status=document.createElement('small');status.className='report-activity-state';
   const stamp=latestEntryStamp(key);
-  if(stamp){
-   time.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(stamp));
-   status.textContent='Updated';status.classList.add('is-updated');
-   time.dateTime=stamp;
-  }else{time.textContent='—';status.textContent='Not Updated';status.classList.add('is-not-updated');}
+  if(stamp){time.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(stamp));status.textContent='Updated';status.classList.add('is-updated');time.dateTime=stamp;}
+  else{time.textContent='—';status.textContent='Not Updated';status.classList.add('is-not-updated');}
   item.append(name,time,status);bar.append(item);
  });
  root.append(bar);
