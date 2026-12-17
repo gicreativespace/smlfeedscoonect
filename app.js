@@ -99,6 +99,15 @@ function renderShiftReports(root){
 }
 function changeProdStatus(id,status){const all=readRecords('sfc_production_samples');const r=all.find(x=>x.recordId===id);if(r){r.status=status;r.statusAt=new Date().toISOString();localStorage.setItem('sfc_production_samples',JSON.stringify(all));}const root=document.getElementById('detailContent');root.innerHTML='';renderShiftReports(root);}
 function statusLabel(s){return ({submitted_to_general:'Waiting for General',reviewed_by_general:'Reviewed',pending_manager:'Waiting for Manager',approved:'Approved',returned_to_shift:'Returned to Shift'})[s]||s;}
+function renderMyShiftReports(root){
+ makeHead(root,'MY REPORTS','My Shift Production','Track reports submitted from your assigned Unit and Shift.');
+ const unit=selectedPath.find(x=>/^Unit [123]$/.test(x)),shift=selectedPath.find(x=>/^Shift [123]$/.test(x));
+ const rows=todayRows('sfc_production_samples').filter(x=>x.unit===unit&&x.shift===shift);
+ const box=document.createElement('div');box.className='transaction-list';const h=document.createElement('h3');h.textContent='Today’s submissions';box.append(h);
+ if(!rows.length){const p=document.createElement('p');p.className='muted small';p.textContent='No production reports submitted yet.';box.append(p);}
+ rows.slice().reverse().forEach(r=>{const row=document.createElement('div');row.className='transaction-row';const label=document.createElement('span');label.textContent=r.feed+' · '+r.employee+' · '+statusLabel(r.status||'submitted_to_general');row.append(label);box.append(row);});
+ root.append(box);
+}
 function renderManagerApproval(root){
  makeHead(root,'MANAGER','Production Approval','Approve reviewed reports before they appear in the main daily report.');
  const rows=todayRows('sfc_production_samples').filter(x=>x.status==='pending_manager');
@@ -155,6 +164,9 @@ function renderStockEntry(root){
  if(editTarget){editId.value=editTarget.recordId||'';inputs.forEach(i=>{const v=editTarget.values?.[i.dataset.item]?.[i.dataset.unit];i.value=v==null?'':v});form.elements.employee.value=editTarget.employee||'';form.querySelector('button').textContent='Update Opening Stock →';}
  form.onsubmit=e=>{e.preventDefault();const values={};inputs.forEach(i=>{values[i.dataset.item]??={};values[i.dataset.item][i.dataset.unit]=i.value===''?0:num(i.value)});const record={date:form.elements.stockDate.value,feed:activeFeed,employee:form.querySelector('[name="employee"]').value.trim(),values,submittedAt:new Date().toISOString()};if(editId.value&&updateRecord('sfc_stock_samples',editId.value,record)){form.querySelector('.save-feedback').textContent='Opening stock updated.';}else{saveRecord('sfc_stock_samples',record);form.querySelector('.save-feedback').textContent='Opening stock saved on this device. Latest entry is used in today’s report.';}form.querySelector('button').textContent='Saved ✓';};
  root.append(form);
+ const records=document.createElement('div');records.className='transaction-list';const rh=document.createElement('h3');rh.textContent='Today’s Opening Stock Entries';records.append(rh);
+ stockRows.slice().reverse().forEach(r=>{const row=document.createElement('div');row.className='transaction-row';const label=document.createElement('span');label.textContent=(r.employee||'Godown')+' · '+r.date;const edit=document.createElement('button');edit.type='button';edit.className='secondary-btn';edit.textContent='Edit';edit.onclick=()=>{editId.value=r.recordId||'';inputs.forEach(i=>{const v=r.values?.[i.dataset.item]?.[i.dataset.unit];i.value=v==null?'':v;});form.querySelector('[name="employee"]').value=r.employee||'';form.elements.stockDate.value=r.date;form.querySelector('button').textContent='Update Opening Stock →';form.scrollIntoView({behavior:'smooth',block:'center'});};row.append(label,edit);records.append(row);});
+ root.append(records);
 }
 function renderSalesEntry(root){
  makeHead(root,'SALES','Sales Transaction','Record each sale separately. Daily totals update automatically.');
@@ -175,7 +187,7 @@ function openDetail(title,desc){
  dashboardScreen.hidden=true;detailScreen.hidden=false;
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
- if(title==='Production Entry'){renderProductionEntry(content,title);return;}\n if(title==='My Shift Report'||title==='Production Reports'){renderShiftReports(content);return;}\n if(title==='Approval Desk'){renderManagerApproval(content);return;}
+ if(title==='Production Entry'){renderProductionEntry(content,title);return;}\n if(title==='Production Reports'){renderShiftReports(content);return;}\n if(title==='My Shift Report'){renderMyShiftReports(content);return;}\n if(title==='Approval Desk'){renderManagerApproval(content);return;}
  if(title==='Production Reports'){renderDailyReport(content);return;}
  if(title==='Stock Entry'){renderStockEntry(content);return;}
  if(title==='Sales Entry'){renderSalesEntry(content);return;}
