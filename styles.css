@@ -1322,3 +1322,107 @@ main{padding-bottom:66px!important}
   height:auto!important;min-height:100dvh!important;overflow:visible!important;
  }
 }
+
+
+/* v70: one consistent mobile screen state for section picker, dashboard and detail pages.
+   Explicit hidden-state selectors outrank legacy display:flex rules. */
+#roleScreen.screen[hidden],
+#dashboardScreen.screen[hidden],
+#detailScreen.screen[hidden]{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+#roleScreen.screen:not([hidden]),
+#dashboardScreen.screen:not([hidden]),
+#detailScreen.screen:not([hidden]){
+ visibility:visible!important;
+ pointer-events:auto!important;
+}
+@media(max-width:720px){
+ html,body{width:100%!important;max-width:100%!important;min-height:100%!important;overflow-x:hidden!important}
+ body:has(#roleScreen:not([hidden])),
+ body:has(#dashboardScreen:not([hidden])),
+ body:has(#detailScreen:not([hidden])){height:auto!important;min-height:100dvh!important;overflow-y:auto!important}
+ body:has(#roleScreen:not([hidden])) .app-shell,
+ body:has(#dashboardScreen:not([hidden])) .app-shell,
+ body:has(#detailScreen:not([hidden])) .app-shell{
+  width:100%!important;height:auto!important;min-height:100dvh!important;
+  display:flex!important;flex-direction:column!important;
+  overflow:visible!important;
+ }
+ body:has(#roleScreen:not([hidden])) .app-shell>main,
+ body:has(#dashboardScreen:not([hidden])) .app-shell>main,
+ body:has(#detailScreen:not([hidden])) .app-shell>main{
+  display:block!important;flex:1 0 auto!important;
+  width:100%!important;min-width:0!important;min-height:0!important;
+  height:auto!important;padding:12px 0 18px!important;
+  overflow:visible!important;
+ }
+ #roleScreen.screen:not([hidden]),
+ #dashboardScreen.screen:not([hidden]),
+ #detailScreen.screen:not([hidden]){
+  display:block!important;position:relative!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:auto!important;min-height:0!important;
+  padding:12px 0 18px!important;margin:0!important;
+  overflow:visible!important;transform:none!important;
+ }
+ #roleScreen.screen:not([hidden]) .role-panel{
+  display:block!important;width:100%!important;height:auto!important;
+  min-height:0!important;max-height:none!important;overflow:visible!important;
+ }
+ #roleScreen.screen:not([hidden]) .section-role-group,
+ #roleScreen.screen:not([hidden]) .leadership-group,
+ #roleScreen.screen:not([hidden]) .operations-group{
+  display:block!important;visibility:visible!important;
+  width:100%!important;height:auto!important;overflow:visible!important;
+ }
+ #roleScreen.screen:not([hidden]) .leadership-grid,
+ #roleScreen.screen:not([hidden]) #roleGrid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+ }
+ #roleScreen.screen:not([hidden]) .role-card{
+  height:auto!important;min-height:100px!important;max-height:none!important;
+ }
+ #roleScreen.showing-subrole.screen:not([hidden]){
+  display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;
+ }
+ #roleScreen.showing-subrole .role-panel{
+  display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;
+ }
+ #roleScreen.showing-subrole .role-panel>:not(#subRoleArea){display:none!important}
+ #roleScreen.showing-subrole #subRoleArea{display:block!important;width:100%!important}
+ #dashboardScreen.screen:not([hidden]),
+ #detailScreen.screen:not([hidden]){overflow:visible!important}
+ #dashboardScreen .dashboard-head,
+ #detailScreen .dashboard-head{
+  display:flex!important;flex-wrap:wrap!important;
+  align-items:flex-start!important;gap:10px!important;
+  width:100%!important;min-width:0!important;
+ }
+ #dashboardScreen .dashboard-head>div,
+ #detailScreen .dashboard-head>div{flex:1 1 180px!important;min-width:0!important}
+ #dashboardScreen .home-report-panel,
+ #dashboardScreen .summary-strip,
+ #dashboardScreen .workspace-grid,
+ #dashboardScreen .notice,
+ #detailScreen .detail-panel{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:auto!important;overflow:visible!important;
+ }
+ #dashboardScreen .workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboardScreen .workspace-card{min-width:0!important;width:100%!important;height:auto!important}
+ #detailScreen #detailContent{min-width:0!important;max-width:100%!important;overflow-x:auto!important}
+ .app-shell>.app-footer{
+  position:static!important;left:auto!important;bottom:auto!important;
+  transform:none!important;width:auto!important;max-width:100%!important;
+  min-height:44px!important;height:auto!important;margin:0 10px!important;
+ }
+}
+@media(max-width:390px){
+ #dashboardScreen .workspace-grid{grid-template-columns:minmax(0,1fr)!important}
+ #dashboardScreen .dashboard-head h1,
+ #detailScreen .dashboard-head h1{font-size:22px!important}
+}
