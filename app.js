@@ -10,8 +10,8 @@ document.getElementById('todayDate').textContent=today;
 
 const workspaceByRole={
  Management:[['Final Daily Report','View approved production, stock and sales summary','▥'],['Power Report','Electrical daily power summary','ϟ'],['Department Overview','View department status','◫']],
- Manager:[['Daily Report','Review consolidated production, stock and sales','▥'],['Power Report','View Electrical daily report','ϟ'],['Approval Desk','Review, approve or return reports','✓']],
- 'General Incharge':[['Production Reports','Review all 3 units and 3 shifts','▦'],['Daily Report','Prepare consolidated daily report','▥'],['Power Report','View Electrical report','ϟ'],['Corrections','Review returned entries and corrections','↻']],
+ Manager:[['Approval Desk','Review consolidated production and approval status','✓'],['Power Report','View Electrical daily report','ϟ']],
+ 'General Incharge':[['Production Reports','Shift-wise reports and consolidated production','▦'],['Power Report','View Electrical report','ϟ'],['Corrections','Review returned entries and corrections','↻']],
  'Shift Incharge':[['Production Entry','Enter item-wise production for assigned unit','＋'],['My Shift Report','Review and submit shift report','▤'],['Daily Report','View shared daily report','▥'],['Power Report','View Electrical report','ϟ']],
  Electrical:[['Power Report Entry','Enter APEPDCL, Solar and DG readings','ϟ'],['Submitted Power Reports','View previous submissions','▤']],
  Godown:[['Stock Entry','Enter opening stock for Unit 1 and Unit 2','＋'],['Daily Report','View shared daily report','▥']],
@@ -33,6 +33,7 @@ function showDashboard(){
  const role=selectedPath[selectedPath.length-1];
  document.getElementById('dashboardTitle').textContent=role+' Dashboard';
  document.getElementById('rolePath').textContent=selectedPath.join('  ›  ');
+ const homeReport=document.getElementById('homeDayReport');if(homeReport){homeReport.innerHTML='';renderUnifiedDailyTable(homeReport,true);}
  workspaceGrid.innerHTML='';
  (workspaceByRole[role]||[]).forEach(([title,desc,icon])=>{
   const btn=document.createElement('button');btn.className='workspace-card';
@@ -89,13 +90,47 @@ function getProduction(feed,item){
 }
 function getSales(feed,item){return todayRows('sfc_sales_samples').filter(x=>x.feed===feed&&x.item===item).reduce((s,x)=>s+num(x.quantity),0)}
 function renderShiftReports(root){
- makeHead(root,'GENERAL INCHARGE','Shift Production Review','Review reports submitted by all Unit and Shift Incharges.');
- const rows=todayRows('sfc_production_samples').filter(x=>(x.status||'submitted_to_general')==='submitted_to_general');
- const box=document.createElement('div');box.className='transaction-list';const h=document.createElement('h3');h.textContent='Reports waiting for review ('+rows.length+')';box.append(h);
- rows.slice().reverse().forEach(r=>{const row=document.createElement('div');row.className='transaction-row';const label=document.createElement('span');label.textContent=r.feed+' · '+r.unit+' · '+r.shift+' · '+r.employee+' · '+statusLabel(r.status||'submitted_to_general');const accept=document.createElement('button');accept.type='button';accept.className='secondary-btn';accept.textContent='Accept';accept.onclick=()=>changeProdStatus(r.recordId,'reviewed_by_general');const back=document.createElement('button');back.type='button';back.className='secondary-btn';back.textContent='Return';back.onclick=()=>changeProdStatus(r.recordId,'returned_to_shift');row.append(label,accept,back);box.append(row);});
- if(!rows.length){const p=document.createElement('p');p.className='muted small';p.textContent='No reports are waiting for review.';box.append(p);}root.append(box);
- const reviewed=todayRows('sfc_production_samples').filter(x=>x.status==='reviewed_by_general');
- const send=document.createElement('button');send.type='button';send.className='primary-btn';send.textContent='Send reviewed reports to Manager ('+reviewed.length+')';send.disabled=!reviewed.length;send.onclick=()=>{const all=readRecords('sfc_production_samples');all.forEach(x=>{if(x.date===dayKey&&x.status==='reviewed_by_general'){x.status='pending_manager';x.sentToManagerAt=new Date().toISOString();}});localStorage.setItem('sfc_production_samples',JSON.stringify(all));renderShiftReports(root);};root.append(send);
+ makeHead(root,'GENERAL INCHARGE','Shift Report','Shift-wise submissions and consolidated production for today.');
+ const records=todayRows('sfc_production_samples');
+ const statuses=['submitted_to_general','reviewed_by_general','pending_manager','approved','returned_to_shift'];
+ const panel=document.createElement('div');panel.className='transaction-list';
+ const heading=document.createElement('h3');heading.textContent='Unit-wise Shift Status';panel.append(heading);
+ ['Unit 1','Unit 2','Unit 3'].forEach(unit=>{
+  const section=document.createElement('div');section.className='shift-unit-block';
+  const title=document.createElement('h3');title.textContent=unit;section.append(title);
+  ['Shift 1','Shift 2','Shift 3'].forEach(shift=>{
+   const matches=records.filter(r=>r.unit===unit&&r.shift===shift);
+   const latest=matches.slice().reverse();
+   const line=document.createElement('div');line.className='transaction-row';
+   const label=document.createElement('span');label.textContent=shift+' · '+(latest.length?latest.map(r=>r.feed+' '+statusLabel(r.status||'submitted_to_general')).join(' / '):'No submission');
+   line.append(label);
+   if(latest.length){const view=document.createElement('button');view.type='button';view.className='secondary-btn';view.textContent='View';view.onclick=()=>{const detail=document.createElement('div');detail.className='transaction-list';const h=document.createElement('h3');h.textContent=unit+' · '+shift+' report details';detail.append(h);latest.forEach(r=>{const p=document.createElement('p');p.className='muted small';p.textContent=r.feed+' · '+r.employee+' · '+statusLabel(r.status||'submitted_to_general');detail.append(p);});section.append(detail);};line.append(view);}
+   section.append(line);
+  });
+  panel.append(section);
+ });
+ root.append(panel);
+ const consolidate=document.createElement('div');consolidate.className='transaction-list';
+ const ch=document.createElement('h3');ch.textContent='Consolidated Production';consolidate.append(ch);
+ ['Vannamei','Monodon'].forEach(feed=>{
+  const relevant=records.filter(r=>r.feed===feed&&!['returned_to_shift'].includes(r.status));
+  const approvedForGeneral=relevant.filter(r=>['submitted_to_general','reviewed_by_general'].includes(r.status||'submitted_to_general'));
+  const sums={};
+  relevant.forEach(r=>Object.entries(r.values||{}).forEach(([item,value])=>{if(value==null)return;sums[item]=(sums[item]||0)+num(value);}));
+  const h=document.createElement('p');h.innerHTML='<b>'+feed+'</b> · '+approvedForGeneral.length+' shift reports awaiting General review';consolidate.append(h);
+  const table=document.createElement('div');table.className='transaction-row';table.textContent=Object.entries(sums).map(([item,value])=>item+': '+value.toFixed(3)+' MT').join('  |  ')||'No production submitted';consolidate.append(table);
+ });
+ root.append(consolidate);
+ const reviewed=records.filter(x=>x.status==='reviewed_by_general');
+ const send=document.createElement('button');send.type='button';send.className='primary-btn';send.textContent='Send Consolidated Report to Manager ('+reviewed.length+' reviewed entries)';send.disabled=!reviewed.length;
+ send.onclick=()=>{
+  const all=readRecords('sfc_production_samples'),auto=localStorage.getItem('sfc_auto_approve')==='true',stamp=new Date().toISOString();
+  all.forEach(x=>{if(x.date===dayKey&&x.status==='reviewed_by_general'){x.status=auto?'approved':'pending_manager';x.sentToManagerAt=stamp;if(auto){x.managerApprovedAt=stamp;x.approvalMode='auto';}}});
+  localStorage.setItem('sfc_production_samples',JSON.stringify(all));
+  root.innerHTML='';renderShiftReports(root);
+ };
+ root.append(send);
+ const note=document.createElement('p');note.className='report-footnote';note.textContent='Only reports reviewed by General Incharge are sent. Returned and pending shift reports are excluded.';root.append(note);
 }
 function changeProdStatus(id,status){const all=readRecords('sfc_production_samples');const r=all.find(x=>x.recordId===id);if(r){r.status=status;r.statusAt=new Date().toISOString();localStorage.setItem('sfc_production_samples',JSON.stringify(all));}const root=document.getElementById('detailContent');root.innerHTML='';renderShiftReports(root);}
 function statusLabel(s){return ({submitted_to_general:'Waiting for General',reviewed_by_general:'Reviewed',pending_manager:'Waiting for Manager',approved:'Approved',returned_to_shift:'Returned to Shift'})[s]||s;}
@@ -109,12 +144,31 @@ function renderMyShiftReports(root){
  root.append(box);
 }
 function renderManagerApproval(root){
- makeHead(root,'MANAGER','Production Approval','Approve reviewed reports before they appear in the main daily report.');
+ makeHead(root,'MANAGER','Production Approval','Consolidated reports received from General Incharge.');
+ const auto=localStorage.getItem('sfc_auto_approve')==='true';
+ const settings=document.createElement('div');settings.className='transaction-list';
+ const line=document.createElement('div');line.className='transaction-row';
+ const label=document.createElement('span');label.textContent='Auto Approve · Automatically approve reports when received';
+ const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=auto;toggle.setAttribute('aria-label','Auto approve production reports');
+ toggle.onchange=()=>{localStorage.setItem('sfc_auto_approve',String(toggle.checked));};
+ line.append(label,toggle);settings.append(line);root.append(settings);
  const rows=todayRows('sfc_production_samples').filter(x=>x.status==='pending_manager');
- const box=document.createElement('div');box.className='transaction-list';const h=document.createElement('h3');h.textContent='Pending reports ('+rows.length+')';box.append(h);
- rows.forEach(r=>{const row=document.createElement('div');row.className='transaction-row';const label=document.createElement('span');label.textContent=r.feed+' · '+r.unit+' · '+r.shift+' · '+r.employee;row.append(label);box.append(row);});
- if(!rows.length){const p=document.createElement('p');p.className='muted small';p.textContent='No production reports are waiting for approval.';box.append(p);}root.append(box);
- const approve=document.createElement('button');approve.type='button';approve.className='primary-btn';approve.textContent='Approve All Pending Reports';approve.disabled=!rows.length;approve.onclick=()=>{const all=readRecords('sfc_production_samples');all.forEach(x=>{if(x.date===dayKey&&x.status==='pending_manager'){x.status='approved';x.managerApprovedAt=new Date().toISOString();}});localStorage.setItem('sfc_production_samples',JSON.stringify(all));renderManagerApproval(root);};root.append(approve);
+ const groups=['Vannamei','Monodon'].map(feed=>({feed,items:rows.filter(r=>r.feed===feed)})).filter(g=>g.items.length);
+ const box=document.createElement('div');box.className='transaction-list';const h=document.createElement('h3');h.textContent='Pending consolidated approvals ('+groups.length+')';box.append(h);
+ groups.forEach(group=>{
+  const section=document.createElement('div');section.className='transaction-row';
+  const label=document.createElement('span');label.textContent=group.feed+' · '+group.items.length+' reviewed shift entries';
+  const approve=document.createElement('button');approve.type='button';approve.className='secondary-btn';approve.textContent='Approve '+group.feed;
+  approve.onclick=()=>{const all=readRecords('sfc_production_samples'),stamp=new Date().toISOString();all.forEach(x=>{if(x.date===dayKey&&x.feed===group.feed&&x.status==='pending_manager'){x.status='approved';x.managerApprovedAt=stamp;x.approvalMode='manual';}});localStorage.setItem('sfc_production_samples',JSON.stringify(all));renderManagerApproval(root);};
+  const back=document.createElement('button');back.type='button';back.className='secondary-btn';back.textContent='Return';back.onclick=()=>{const all=readRecords('sfc_production_samples');all.forEach(x=>{if(x.date===dayKey&&x.feed===group.feed&&x.status==='pending_manager'){x.status='returned_to_shift';x.returnedBy='Manager';x.statusAt=new Date().toISOString();}});localStorage.setItem('sfc_production_samples',JSON.stringify(all));renderManagerApproval(root);};
+  section.append(label,approve,back);box.append(section);
+ });
+ if(!groups.length){const p=document.createElement('p');p.className='muted small';p.textContent='No production reports are waiting for approval.';box.append(p);}
+ root.append(box);
+ const approved=todayRows('sfc_production_samples').filter(x=>x.status==='approved');
+ const status=document.createElement('div');status.className='transaction-list';const sh=document.createElement('h3');sh.textContent='Approval Status';status.append(sh);
+ ['Vannamei','Monodon'].forEach(feed=>{const list=approved.filter(x=>x.feed===feed);const p=document.createElement('p');p.className='muted small';p.textContent=feed+' · '+(list.length?'Approved ('+list.length+' shift entries)':'Not approved yet');status.append(p);});
+ root.append(status);
 }
 function renderUnifiedDailyTable(root,forceView=false){
  const role=selectedPath[selectedPath.length-1]||'Management',unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'',shift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'';
