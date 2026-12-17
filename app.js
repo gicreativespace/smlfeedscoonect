@@ -121,11 +121,7 @@ function latestEntryStamp(key){
 }
 function renderReportActivity(root){
  const bar=document.createElement('section');bar.className='report-activity-bar';
- const dateBox=document.createElement('div');dateBox.className='report-activity-date';
- const dateLabel=document.createElement('span');dateLabel.className='report-activity-label';dateLabel.textContent='REPORT DATE';
- const dateValue=document.createElement('strong');dateValue.textContent=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
- const liveTime=document.createElement('small');liveTime.className='report-live-time';
- dateBox.append(dateLabel,dateValue,liveTime);bar.append(dateBox);
+
  const categories=[
   ['OPENING','sfc_stock_samples'],['PRODUCTION','sfc_production_samples'],['SALES','sfc_sales_samples']
  ];
@@ -144,19 +140,12 @@ function renderReportActivity(root){
  });
  root.append(bar);
 }
-function updateReportLiveTimes(){
- document.querySelectorAll('.report-live-time').forEach(node=>{
-  node.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date())+' · Live Time';
- });
-}
-setInterval(updateReportLiveTimes,1000);
 function makeHead(root,kicker,title,subtitle,showActivity=true){
  const head=document.createElement('div');head.className='feed-report-head';
  const left=document.createElement('div');const tag=document.createElement('span');tag.className='report-kicker';tag.textContent=kicker;
  const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=subtitle;
- left.append(tag,h,p);const date=document.createElement('span');date.className='report-date';date.textContent=today;head.append(left,date);root.append(head);
+ left.append(tag,h,p);head.append(left);root.append(head);
  if(showActivity)renderReportActivity(root);
- updateReportLiveTimes();
 }
 function makeFeedSwitch(root,onChange){
  const sw=document.createElement('div');sw.className='feed-switch';
