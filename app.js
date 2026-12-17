@@ -166,21 +166,21 @@ function makeFeedSwitch(root,onChange){
  root.append(sw);
 }
 function getOpening(feed,item){
- const rows=todayRows('sfc_stock_samples').filter(x=>x.feed===feed);
+ const rows=factoryRows('sfc_stock_samples').filter(x=>x.feed===feed);
  const latest=rows[rows.length-1];if(!latest)return {u1:0,u2:0,total:0};
  if(feed==='Vannamei'){const u1=num(latest.values[item]?.u1),u2=num(latest.values[item]?.u2);return {u1,u2,total:u1+u2};}
  const total=num(latest.values[item]?.opening);return {u1:0,u2:0,total};
 }
 function getProduction(feed,item){
- const rows=todayRows('sfc_production_samples').filter(x=>x.feed===feed&&x.status==='approved'&&x.values[item]!=null);
+ const rows=factoryRows('sfc_production_samples').filter(x=>x.feed===feed&&x.status==='approved'&&x.values[item]!=null);
  const sums={u1:0,u2:0,u3:0};
  rows.forEach(x=>{const k=x.unit==='Unit 1'?'u1':x.unit==='Unit 2'?'u2':'u3';sums[k]+=num(x.values[item]);});
  return {...sums,total:sums.u1+sums.u2+sums.u3};
 }
-function getSales(feed,item){return todayRows('sfc_sales_samples').filter(x=>x.feed===feed&&x.item===item).reduce((s,x)=>s+num(x.quantity),0)}
+function getSales(feed,item){return factoryRows('sfc_sales_samples').filter(x=>x.feed===feed&&x.item===item).reduce((s,x)=>s+num(x.quantity),0)}
 function renderShiftReports(root){
  makeHead(root,'GENERAL INCHARGE','Shift Report','Shift-wise submissions and consolidated production for today.');
- const records=todayRows('sfc_production_samples');
+ const records=factoryRows('sfc_production_samples');
  const statuses=['submitted_to_general','reviewed_by_general','pending_manager','approved','returned_to_shift'];
  const panel=document.createElement('div');panel.className='transaction-list';
  const heading=document.createElement('h3');heading.textContent='Unit-wise Shift Status';panel.append(heading);
@@ -226,7 +226,7 @@ function statusLabel(s){return ({submitted_to_general:'Waiting for General',revi
 function renderMyShiftReports(root){
  makeHead(root,'MY REPORTS','My Shift Production','Track reports submitted from your assigned Unit and Shift.');
  const unit=selectedPath.find(x=>/^Unit [123]$/.test(x)),shift=selectedPath.find(x=>/^Shift [123]$/.test(x));
- const rows=todayRows('sfc_production_samples').filter(x=>x.unit===unit&&x.shift===shift);
+ const rows=factoryRows('sfc_production_samples').filter(x=>x.unit===unit&&x.shift===shift);
  const box=document.createElement('div');box.className='transaction-list';const h=document.createElement('h3');h.textContent='Today’s submissions';box.append(h);
  if(!rows.length){const p=document.createElement('p');p.className='muted small';p.textContent='No production reports submitted yet.';box.append(p);}
  rows.slice().reverse().forEach(r=>{const row=document.createElement('div');row.className='transaction-row';const label=document.createElement('span');label.textContent=r.feed+' · '+r.employee+' · '+statusLabel(r.status||'submitted_to_general');row.append(label);box.append(row);});
@@ -241,7 +241,7 @@ function renderManagerApproval(root){
  const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=auto;toggle.setAttribute('aria-label','Auto approve production reports');
  toggle.onchange=()=>{localStorage.setItem('sfc_auto_approve',String(toggle.checked));};
  line.append(label,toggle);settings.append(line);root.append(settings);
- const rows=todayRows('sfc_production_samples').filter(x=>x.status==='pending_manager');
+ const rows=factoryRows('sfc_production_samples').filter(x=>x.status==='pending_manager');
  const groups=['Vannamei','Monodon'].map(feed=>({feed,items:rows.filter(r=>r.feed===feed)})).filter(g=>g.items.length);
  const box=document.createElement('div');box.className='transaction-list';const h=document.createElement('h3');h.textContent='Pending consolidated approvals ('+groups.length+')';box.append(h);
  groups.forEach(group=>{
@@ -254,7 +254,7 @@ function renderManagerApproval(root){
  });
  if(!groups.length){const p=document.createElement('p');p.className='muted small';p.textContent='No production reports are waiting for approval.';box.append(p);}
  root.append(box);
- const approved=todayRows('sfc_production_samples').filter(x=>x.status==='approved');
+ const approved=factoryRows('sfc_production_samples').filter(x=>x.status==='approved');
  const status=document.createElement('div');status.className='transaction-list';const sh=document.createElement('h3');sh.textContent='Approval Status';status.append(sh);
  ['Vannamei','Monodon'].forEach(feed=>{const list=approved.filter(x=>x.feed===feed);const p=document.createElement('p');p.className='muted small';p.textContent=feed+' · '+(list.length?'Approved ('+list.length+' shift entries)':'Not approved yet');status.append(p);});
  root.append(status);
@@ -314,8 +314,8 @@ function updateDashboardSummary(){
  const overall=document.getElementById('dashboardEntryStatusOverall');
  const salesStatus=document.getElementById('dashboardSalesStatus');
  const salesUpdatedBy=document.getElementById('dashboardSalesUpdatedBy');
- const stockRows=todayRows('sfc_stock_samples');
- const productionRows=todayRows('sfc_production_samples');
+ const stockRows=factoryRows('sfc_stock_samples');
+ const productionRows=factoryRows('sfc_production_samples');
  const openingComplete=['Vannamei','Monodon'].every(feed=>stockRows.some(x=>x.feed===feed));
  const unitKeys=new Set(productionRows.filter(x=>x.status==='approved').map(x=>x.unit||''));
  const prodStates=productionRows.map(x=>x.status||'submitted_to_general');
@@ -344,7 +344,7 @@ function updateDashboardSummary(){
   overall.textContent=complete?'All Completed':(!stockRows.length&&!productionRows.length?'Awaiting Entries':'Updates Pending');
   overall.className='entry-status-overall '+(complete?'is-complete':(!stockRows.length&&!productionRows.length?'is-pending':'is-waiting'));
  }
- const salesRows=todayRows('sfc_sales_samples');
+ const salesRows=factoryRows('sfc_sales_samples');
  const latest=salesRows.slice().sort((a,b)=>(Date.parse(b.updatedAt||b.submittedAt)||0)-(Date.parse(a.updatedAt||a.submittedAt)||0))[0];
  if(salesStatus)salesStatus.textContent=latest?'Submitted':'Not Submitted';
  if(salesUpdatedBy){
@@ -373,14 +373,14 @@ function renderUnifiedDailyTable(root,forceView=false){
  }
  makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
  const data=feedData[activeFeed],van=activeFeed==='Vannamei';
- const salesRows=todayRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
+ const salesRows=factoryRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
  const salesFor=item=>salesRows.filter(x=>x.item===item).reduce((sum,x)=>sum+num(x.quantity),0);
  const inputs=[],wrap=document.createElement('div');wrap.className='feed-table-wrap';
  const table=document.createElement('table');table.className='feed-table';
  const heads=van?['Item','U1 Opening (MT)','U2 Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)']:['Item','Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)'];
  const thead=document.createElement('thead'),hr=document.createElement('tr');heads.forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.append(th);});thead.append(hr);table.append(thead);
  const body=document.createElement('tbody');
- const latestProd=(u,item)=>todayRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===u&&x.values?.[item]!=null&&['submitted_to_general','reviewed_by_general'].includes(x.status)).slice(-1)[0];
+ const latestProd=(u,item)=>factoryRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===u&&x.values?.[item]!=null&&['submitted_to_general','reviewed_by_general'].includes(x.status)).slice(-1)[0];
  const cell=(tr,value,canEdit,item,key)=>{
   const td=document.createElement('td');
   if(canEdit){const input=document.createElement('input');input.type='number';input.min='0';input.step='0.001';input.inputMode='decimal';input.className='qty-input';input.dataset.item=item;input.dataset.key=key;input.value=value!==''&&value!=null?String(value):'';input.placeholder='0.000';inputs.push(input);td.append(input);}
@@ -413,7 +413,7 @@ function renderUnifiedDailyTable(root,forceView=false){
   const employee=form.elements.employee.value.trim(),date=form.elements.entryDate.value,stamp=new Date().toISOString();
   if(godown){
    const values={};data.items.forEach(item=>{values[item]=van?{u1:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u1Opening')?.value),u2:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u2Opening')?.value)}:{opening:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='opening')?.value)};});
-   const old=todayRows('sfc_stock_samples').filter(x=>x.feed===activeFeed).slice(-1)[0],record={date,feed:activeFeed,employee,entryType:'Opening Entry',values,submittedAt:stamp,updatedAt:stamp};if(old)updateRecord('sfc_stock_samples',old.recordId,record);else saveRecord('sfc_stock_samples',record);
+   const old=factoryRows('sfc_stock_samples').filter(x=>x.feed===activeFeed).slice(-1)[0],record={date,feed:activeFeed,employee,entryType:'Opening Entry',values,submittedAt:stamp,updatedAt:stamp};if(old)updateRecord('sfc_stock_samples',old.recordId,record);else saveRecord('sfc_stock_samples',record);
   }else if(salesMode){
    data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);if(!input||input.value==='')return;const delta=num(input.value)-salesFor(item);if(Math.abs(delta)>0.000001)saveRecord('sfc_sales_samples',{date,feed:activeFeed,item,quantity:delta,employee,entryType:'Sale Entry',adjustment:true,submittedAt:stamp,updatedAt:stamp});});
   }else if(shiftProduction){
@@ -730,7 +730,7 @@ function renderProductionEntry(root,title){
  data.items.forEach(item=>{const tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;const td=document.createElement('td'),input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.inputMode='decimal';input.placeholder='0';input.className='qty-input';input.dataset.item=item;inputs.push(input);td.append(input);tr.append(th,td);tbody.append(tr)});table.append(tbody);wrap.append(table);root.append(wrap);
  const form=document.createElement('form');form.className='entry-submit';form.innerHTML='<div class="field-grid"><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Shift</label><select name="shift" required><option value="">Select shift</option><option>Shift 1</option><option>Shift 2</option><option>Shift 3</option></select></div></div><button class="primary-btn" type="submit">Save Production Entry →</button><p class="save-feedback" aria-live="polite"></p>';
  const shiftSelect=form.querySelector('select');if(savedShift)shiftSelect.value=savedShift;
- const editTarget=todayRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===unit&&x.shift===savedShift&&x.status==='returned_to_shift').slice(-1)[0];
+ const editTarget=factoryRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===unit&&x.shift===savedShift&&x.status==='returned_to_shift').slice(-1)[0];
  const editId=document.createElement('input');editId.type='hidden';editId.name='editRecordId';form.append(editId);
  if(editTarget){editId.value=editTarget.recordId||'';inputs.forEach(i=>{const v=editTarget.values?.[i.dataset.item];i.value=v==null?'':v});if(editTarget.shift)shiftSelect.value=editTarget.shift;form.querySelector('[name="employee"]').value=editTarget.employee||'';form.querySelector('button').textContent='Update Production Entry →';}
  form.onsubmit=e=>{e.preventDefault();const values={};inputs.forEach(i=>values[i.dataset.item]=i.value===''?null:num(i.value));if(!Object.values(values).some(v=>v!==null)){form.querySelector('.save-feedback').textContent='Enter at least one production quantity.';return;}const record={date:dayKey,feed:activeFeed,unit,shift:shiftSelect.value,employee:form.querySelector('[name="employee"]').value.trim(),values,status:'submitted_to_general',submittedAt:new Date().toISOString()};if(editId.value){updateRecord('sfc_production_samples',editId.value,record);form.querySelector('.save-feedback').textContent='Corrected report resubmitted to General Incharge.';}else{saveRecord('sfc_production_samples',record);form.querySelector('.save-feedback').textContent='Production report sent to General Incharge for review.';}form.querySelector('button').textContent='Saved ✓';};
@@ -745,7 +745,7 @@ function renderStockEntry(root){
  const tbody=document.createElement('tbody'),inputs=[];
  data.items.forEach(item=>{const tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;tr.append(th);(van?['u1','u2']:['opening']).forEach(key=>{const td=document.createElement('td'),input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.inputMode='decimal';input.placeholder='0';input.className='qty-input';input.dataset.item=item;input.dataset.unit=key;inputs.push(input);td.append(input);tr.append(td)});tbody.append(tr)});table.append(tbody);wrap.append(table);root.append(wrap);
  const form=document.createElement('form');form.className='entry-submit';form.innerHTML='<div class="field-grid"><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Stock Date</label><input name="stockDate" type="date" required></div></div><button class="primary-btn" type="submit">Save Opening Stock →</button><p class="save-feedback" aria-live="polite"></p>';form.elements.stockDate.value=dayKey;
- const stockRows=todayRows('sfc_stock_samples').filter(x=>x.feed===activeFeed);const editTarget=stockRows.slice(-1)[0];
+ const stockRows=factoryRows('sfc_stock_samples').filter(x=>x.feed===activeFeed);const editTarget=stockRows.slice(-1)[0];
  const editId=document.createElement('input');editId.type='hidden';editId.name='editRecordId';form.append(editId);
  if(editTarget){editId.value=editTarget.recordId||'';inputs.forEach(i=>{const v=editTarget.values?.[i.dataset.item]?.[i.dataset.unit];i.value=v==null?'':v});form.elements.employee.value=editTarget.employee||'';form.querySelector('button').textContent='Update Opening Stock →';}
  form.onsubmit=e=>{e.preventDefault();const values={};inputs.forEach(i=>{values[i.dataset.item]??={};values[i.dataset.item][i.dataset.unit]=i.value===''?0:num(i.value)});const record={date:form.elements.stockDate.value,feed:activeFeed,employee:form.querySelector('[name="employee"]').value.trim(),values,submittedAt:new Date().toISOString()};if(editId.value&&updateRecord('sfc_stock_samples',editId.value,record)){form.querySelector('.save-feedback').textContent='Opening stock updated.';}else{saveRecord('sfc_stock_samples',record);form.querySelector('.save-feedback').textContent='Opening stock saved on this device. Latest entry is used in today’s report.';}form.querySelector('button').textContent='Saved ✓';};
@@ -764,7 +764,7 @@ function renderSalesEntry(root){
  const editId=document.createElement('input');editId.type='hidden';editId.name='editRecordId';form.append(editId);
  form.onsubmit=e=>{e.preventDefault();const record={date:form.elements.saleDate.value,feed:activeFeed,item:select.value,quantity:num(form.elements.quantity.value),employee:form.querySelector('[name="employee"]').value.trim(),submittedAt:new Date().toISOString()};if(editId.value&&updateRecord('sfc_sales_samples',editId.value,record)){form.querySelector('.save-feedback').textContent='Sales transaction updated.';editId.value='';form.querySelector('button').textContent='Save Sales Transaction →';}else{saveRecord('sfc_sales_samples',record);form.querySelector('.save-feedback').textContent='Sales transaction saved. You can enter the next sale separately.';}form.reset();form.querySelector('[name="saleDate"]').value=dayKey;};
  root.append(form);
- const sales=todayRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
+ const sales=factoryRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
  const list=document.createElement('div');list.className='transaction-list';const h=document.createElement('h3');h.textContent='Today’s Transactions';list.append(h);
  if(!sales.length){const p=document.createElement('p');p.className='muted small';p.textContent='No sales entered today.';list.append(p)}else sales.slice().reverse().forEach(s=>{const row=document.createElement('div');row.className='transaction-row';const left=document.createElement('span');left.textContent=s.item+' · '+s.employee;const right=document.createElement('b');right.textContent=num(s.quantity).toLocaleString('en-IN')+' qty';row.append(left,right);const edit=document.createElement('button');edit.type='button';edit.className='secondary-btn';edit.textContent='Edit';edit.onclick=()=>{editId.value=s.recordId||'';select.value=s.item;form.elements.quantity.value=s.quantity;form.elements.employee.value=s.employee||'';form.elements.saleDate.value=s.date;form.querySelector('button').textContent='Update Sales Transaction →';form.scrollIntoView({behavior:'smooth',block:'center'});};row.append(edit);list.append(row)});
  root.append(list);
