@@ -581,3 +581,48 @@ main{padding-bottom:66px!important}
     text-align:center!important;
   }
 }
+
+
+/* Welcome placement and natural bottom footer on login and home screens */
+.app-shell{
+  min-height:100vh!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+.app-shell>main{
+  flex:1 0 auto!important;
+  min-height:0!important;
+}
+.app-shell>.app-footer{
+  position:static!important;
+  flex:0 0 auto!important;
+  margin-top:auto!important;
+  align-self:stretch!important;
+  justify-content:center!important;
+  align-items:center!important;
+  text-align:center!important;
+}
+@media(min-width:721px){
+  #roleScreen.screen{
+    padding-top:14px!important;
+    padding-bottom:32px!important;
+  }
+  #roleScreen .welcome{
+    margin-top:0!important;
+    margin-bottom:20px!important;
+  }
+}
+@media(max-width:720px){
+  #roleScreen.screen{
+    padding-top:4px!important;
+  }
+  #roleScreen .welcome{
+    margin-top:0!important;
+    margin-bottom:10px!important;
+  }
+  .app-shell>main{flex:1 0 auto!important}
+  .app-shell>.app-footer{
+    margin-top:auto!important;
+    position:static!important;
+  }
+}
