@@ -28,11 +28,11 @@ const factoryMonth=dateKey=>dateKey.slice(0,7);
 
 
 const workspaceByRole={
- Management:[['Production Reports','View production reports and approvals','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Department Overview','View department status','◫']],
+ Management:[['Production Reports','View production reports and approvals','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['SML Profile','View SML service, solar plant and power limits','⚙'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Department Overview','View department status','◫']],
  Manager:[['Production Updates','View live production entries and update activity','✓'],['Production Reports','View production reports','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
  'General Incharge':[['Shift Report','Review all Unit & Shift production reports','▥'],['Production Reports','View production reports','▤'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Corrections','Review returned entries and corrections','↻']],
  'Shift Incharge':[['My Shift Report','View your Unit & Shift production reports','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
- Electrical:[['Power Section','Daily Power Report Entry, Power Reports and SML Profile','ϟ']],
+ Electrical:[['Daily Power Report Entry','Enter and submit daily electrical readings','ϟ'],['Power Reports','View monthly summary, day-wise reports and Excel download','▤'],['SML Profile','View and update service number, solar plant and power limits','⚙']],
  Godown:[['Opening Stock Update','Update day-wise opening stock','＋']],
  Sales:[['Day-wise Stock Update','Update daily sales quantities in the stock report','↻']]
 };
@@ -72,7 +72,7 @@ function showDashboard(){
  const nameRole=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath.includes('General Incharge')?'General Incharge':'';const nameEdit=document.getElementById('editEmployeeNameBtn');if(nameEdit)nameEdit.remove();if(nameRole){const edit=document.createElement('button');edit.id='editEmployeeNameBtn';edit.type='button';edit.className='secondary-btn';edit.textContent='Edit Name';edit.onclick=editSavedEmployeeName;document.getElementById('rolePath').after(edit);}
  const workspaceHeading=document.getElementById('workspaceSectionTitle');workspaceGrid.innerHTML='';workspaceGrid.hidden=!(workspaceByRole[role]||[]).length;if(workspaceHeading)workspaceHeading.hidden=workspaceGrid.hidden;
  (workspaceByRole[role]||[]).forEach(([title,desc,icon])=>{
-  const btn=document.createElement('button');btn.className='workspace-card';
+  const btn=document.createElement('button');btn.className='workspace-card'+((role==='Electrical'||(role==='Management'&&title==='SML Profile'))?' power-workspace-card':'');
   const ic=document.createElement('span');ic.className='tile-icon';ic.textContent=icon;
   const name=document.createElement('b');name.textContent=title;
   const detail=document.createElement('span');detail.textContent=desc;
@@ -452,11 +452,11 @@ const powerReportKey='sfc_power_reports';
 const powerProfileKey='sfc_power_profile';
 const defaultPowerProfile={serviceNumber:'',solarPlantName:'',solarPlantCapacityMW:'',maxMD:2350,maxSolarGenerationUnits:4000};
 const readPowerProfile=()=>{try{return {...defaultPowerProfile,...JSON.parse(localStorage.getItem(powerProfileKey)||'{}')}}catch(e){return {...defaultPowerProfile}}};
-const canEditPowerProfile=()=>['Management','Electrical'].includes(selectedPath[0]);
+const canEditPowerProfile=()=>selectedPath[0]==='Electrical';
 function ensurePowerProfileStyles(){
  if(document.getElementById('sfcPowerProfileStyles'))return;
  const style=document.createElement('style');style.id='sfcPowerProfileStyles';
- style.textContent='.power-profile-panel{background:#f3fbfc;border:1px solid #c8e6eb;border-radius:14px;padding:16px;margin:0 0 18px}.power-profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.power-profile-head h3{margin:0;color:#15596a}.power-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}.power-profile-grid .power-field input{width:100%;box-sizing:border-box}.power-profile-readonly{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;color:#245765;font-size:13px}.power-profile-readonly b{color:#123f4b}.power-profile-note{font-size:12px;color:#52717a;margin:8px 0 0}.power-profile-actions{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}.power-md-warning{display:block;color:#c62828;font-weight:800;font-size:12px;margin-top:5px}.power-md-exceeded{color:#c62828!important;border-color:#c62828!important;background:#fff1f1!important;font-weight:800!important}.power-md-exceeded-text{color:#c62828!important;font-weight:900!important}';
+ style.textContent='.power-workspace-card{position:relative;overflow:hidden;border:1px solid #c7e6eb!important;border-radius:18px!important;background:linear-gradient(145deg,#ffffff 0%,#f0fbfc 100%)!important;box-shadow:0 8px 22px rgba(12,83,99,.09)!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.power-workspace-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#19b8c4,#087b91)}.power-workspace-card:hover{transform:translateY(-2px);border-color:#72cbd2!important;box-shadow:0 12px 28px rgba(12,83,99,.15)!important}.power-workspace-card .tile-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#dff6f7;color:#087b91;font-size:25px;margin-bottom:10px}.power-workspace-card b{color:#124d5c}.power-workspace-card>span:last-child{color:#587781;line-height:1.45}.power-profile-panel{background:#f3fbfc;border:1px solid #c8e6eb;border-radius:14px;padding:16px;margin:0 0 18px}.power-profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.power-profile-head h3{margin:0;color:#15596a}.power-profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}.power-profile-grid .power-field input{width:100%;box-sizing:border-box}.power-profile-readonly{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:12px;color:#245765;font-size:13px}.power-profile-readonly b{color:#123f4b}.power-profile-note{font-size:12px;color:#52717a;margin:8px 0 0}.power-profile-actions{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}.power-md-warning{display:block;color:#c62828;font-weight:800;font-size:12px;margin-top:5px}.power-md-exceeded{color:#c62828!important;border-color:#c62828!important;background:#fff1f1!important;font-weight:800!important}.power-md-exceeded-text{color:#c62828!important;font-weight:900!important}';
  document.head.append(style);
 }
 function renderPowerProfilePanel(root,editable=canEditPowerProfile()){
@@ -867,7 +867,8 @@ function openDetail(title,desc){
  setActiveScreen(detailScreen);
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
- if(title==='Power Reports'||title==='Power Section'){renderPowerSectionHub(content);return;}
+ if(title==='Power Section'){renderPowerSectionHub(content);return;}
+ if(title==='SML Profile'){makeHead(content,'POWER CONFIGURATION','SML Profile','Company power settings and operating limits.',false);renderPowerProfilePanel(content,canEditPowerProfile());return;}
  if(title==='Monthly Reports File'){renderMonthlyFile(content);return;}
  if(title==='Production Reports'||title==='Production Updates'){renderShiftReports(content);return;}
  if(title==='My Shift Report'){renderMyShiftReports(content);return;}
