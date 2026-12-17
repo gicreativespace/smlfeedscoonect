@@ -33,7 +33,7 @@ function showDashboard(){
  const role=selectedPath[selectedPath.length-1];
  document.getElementById('dashboardTitle').textContent=role+' Dashboard';
  document.getElementById('rolePath').textContent=selectedPath.join('  ›  ');
- const homeEntry=document.getElementById('homeEntryPanel');if(homeEntry){homeEntry.innerHTML='';const canEnter=['Godown','Sales','Shift Incharge'].includes(role);homeEntry.hidden=!canEnter;if(canEnter)renderUnifiedDailyTable(homeEntry,false);}
+ const homeEntry=document.getElementById('homeEntryPanel');if(homeEntry){homeEntry.remove();}
  const homeReport=document.getElementById('homeDayReport');if(homeReport){homeReport.innerHTML='';renderUnifiedDailyTable(homeReport,true);}
  updateDashboardSummary();
  const workspaceHeading=document.getElementById('workspaceSectionTitle');workspaceGrid.innerHTML='';workspaceGrid.hidden=!(workspaceByRole[role]||[]).length;if(workspaceHeading)workspaceHeading.hidden=workspaceGrid.hidden;
@@ -49,20 +49,21 @@ function choiceButtons(items,onChoose){const row=document.createElement('div');r
 function chooseRole(role){
  selectedPath=[role];subRoleArea.hidden=false;subRoleArea.innerHTML='';
  if(role==='Incharges'){
-  subRoleArea.innerHTML='<h3>Select Incharge Type</h3>';
+  subRoleArea.innerHTML='<h3>Incharges</h3><p class="muted small">Select your role to continue.</p>';
   subRoleArea.appendChild(choiceButtons(['General Incharge','Shift Incharge'],type=>{
    selectedPath=['Incharges',type];
    if(type==='General Incharge'){finishRole();return;}
-   subRoleArea.innerHTML='<h3>Select Unit</h3>';
+   subRoleArea.innerHTML='<h3>Shift Incharge Details</h3><div class="field-grid"><div class="field"><label>Employee Name</label><input id="shiftEmployeeName" required placeholder="Enter your name"></div></div><h3 style="margin-top:16px">Select Unit</h3>';
    subRoleArea.appendChild(choiceButtons(['Unit 1','Unit 2','Unit 3'],unit=>{
-    selectedPath=['Incharges','Shift Incharge',unit];
-    subRoleArea.innerHTML='<h3>Select Shift</h3>';
-    subRoleArea.appendChild(choiceButtons(['Shift 1','Shift 2','Shift 3'],shift=>{selectedPath.push(shift);finishRole()}));
+    const employee=document.getElementById('shiftEmployeeName')?.value.trim()||'';
+    if(!employee){const field=document.getElementById('shiftEmployeeName');if(field){field.focus();field.reportValidity?.();}return;}
+    selectedPath=['Incharges','Shift Incharge',unit,employee];
+    subRoleArea.innerHTML='<h3>Select Shift</h3><p class="muted small">'+employee+' · '+unit+'</p>';
+    subRoleArea.appendChild(choiceButtons(['Shift 1','Shift 2','Shift 3'],shift=>{selectedPath=['Incharges','Shift Incharge',unit,shift,employee];finishRole()}));
    }));
   }));
  }else finishRole();
-}
-function finishRole(){localStorage.setItem('sfc_last_role',JSON.stringify(selectedPath));showDashboard();}
+}function finishRole(){localStorage.setItem('sfc_last_role',JSON.stringify(selectedPath));showDashboard();}
 document.querySelectorAll('.role-card').forEach(btn=>btn.addEventListener('click',()=>chooseRole(btn.dataset.role)));
 document.getElementById('changeRoleBtn').onclick=showRole;
 document.getElementById('backBtn').onclick=showDashboard;
@@ -192,9 +193,10 @@ function updateDashboardSummary(){
  if(by)by.textContent=info?'Last updated by '+info.by:'No entries submitted yet';
 }
 function renderUnifiedDailyTable(root,forceView=false){
- const role=selectedPath[selectedPath.length-1]||'Management',unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'',shift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'';
+ const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':(selectedPath[selectedPath.length-1]||'Management'),unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'',shift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'',employeeName=selectedPath.length>4?selectedPath[4]:'';
  const godown=!forceView&&role==='Godown',salesMode=!forceView&&role==='Sales',production=!forceView&&role==='Shift Incharge',editable=godown||salesMode||production;
- makeHead(root,editable?(godown?'GODOWN · OPENING':salesMode?'SALES · ENTRY':'PRODUCTION · '+unit+' · '+shift):'DAILY OPERATIONS',editable?'Today’s Entry':'Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
+ makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
+ if(forceView){const entry=document.createElement('button');entry.type='button';entry.className='entry-icon-btn';entry.innerHTML='<span aria-hidden="true">✎</span><b>Entry</b>';entry.setAttribute('aria-label','Open role-specific entry');entry.onclick=()=>{if(role==='General Incharge'){openDetail('Shift Report','Shift-wise reports and consolidated production');return;}if(role==='Manager'){openDetail('Production Approval','Review consolidated production and approval status');return;}if(role==='Management'||role==='Electrical'){return;}openDetail('Role Entry','Enter today’s permitted data');};root.append(entry);}
  makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
  const data=feedData[activeFeed],van=activeFeed==='Vannamei',salesRows=todayRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
  const salesFor=item=>salesRows.filter(x=>x.item===item).reduce((sum,x)=>sum+num(x.quantity),0);
@@ -215,7 +217,7 @@ function renderUnifiedDailyTable(root,forceView=false){
  if(!editable){root.append(wrap);const note=document.createElement('p');note.className='report-footnote';note.textContent='View only · Production appears after Manager approval. All quantities are in MT.';root.append(note);return;}
  const form=document.createElement('form');form.className='entry-submit';
  form.innerHTML='<div class="entry-form-heading"><b>Entry Details</b><span>Only your permitted fields are editable</span></div><div class="field-grid"><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Entry Date</label><input name="entryDate" type="date" required></div></div>';
- form.elements.entryDate.value=dayKey;form.elements.entryDate.readOnly=true;form.append(wrap);
+ form.elements.entryDate.value=dayKey;form.elements.entryDate.readOnly=true;form.append(wrap);if(employeeName)form.elements.employee.value=employeeName;
  const submit=document.createElement('button');submit.className='primary-btn';submit.type='submit';submit.textContent=godown?'Submit Opening Stock →':salesMode?'Submit Sales →':'Submit Production to General →';
  const feedback=document.createElement('p');feedback.className='save-feedback';feedback.setAttribute('aria-live','polite');form.append(submit,feedback);
  if(returned){form.elements.employee.value=returned.employee||'';inputs.forEach(input=>{const value=returned.values?.[input.dataset.item];if(value!=null)input.value=value;});}
@@ -286,7 +288,7 @@ function openDetail(title,desc){
  dashboardScreen.hidden=true;detailScreen.hidden=false;
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
- if(['Production Entry','Stock Entry','Sales Entry','Daily Report','Final Daily Report'].includes(title)){renderUnifiedDailyTable(content,title==='Daily Report'||title==='Final Daily Report');return;}
+ if(['Production Entry','Stock Entry','Sales Entry','Daily Report','Final Daily Report','Role Entry'].includes(title)){renderUnifiedDailyTable(content,false);return;}
  if(title==='Production Reports'||title==='Shift Report'){renderShiftReports(content);return;}
  if(title==='My Shift Report'){renderMyShiftReports(content);return;}
  if(title==='Approval Desk'||title==='Production Approval'){renderManagerApproval(content);return;}
