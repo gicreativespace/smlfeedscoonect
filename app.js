@@ -495,7 +495,7 @@ function powerFieldInput(field,record={}){
  const input=document.createElement('input');input.id='power_'+key;input.name=key;input.dataset.powerKey=key;
  input.type=type==='duration'?'text':'number';
  if(input.type==='number'){input.min='0';if(key==='mdRecorded')input.max='2350';input.step=type==='percent'?'0.01':'any';input.inputMode='decimal';}
- else {input.inputMode='numeric';input.pattern='[0-9]{1,2}:[0-5][0-9]';input.maxLength=5;input.autocomplete='off';input.addEventListener('input',()=>{const digits=input.value.replace(/\\D/g,'').slice(0,4);input.value=digits.length>2?digits.slice(0,2)+':'+digits.slice(2):digits.length===2?digits+':':digits;});}
+ else {input.inputMode='numeric';input.pattern='[0-9]{1,2}:[0-5][0-9]';input.maxLength=5;input.autocomplete='off';input.addEventListener('input',()=>{const digits=input.value.replace(/\D/g,'').slice(0,4);input.value=digits.length>2?digits.slice(0,2)+':'+digits.slice(2):digits.length===2?digits+':':digits;});}
  input.placeholder=type==='duration'?'HH:MM':'Enter value';
  if(record[key]!==undefined&&record[key]!==null)input.value=record[key];
  if(calculated){input.readOnly=true;input.classList.add('power-calculated');}
