@@ -117,7 +117,8 @@ function renderReportActivity(root){
  const dateBox=document.createElement('div');dateBox.className='report-activity-date';
  const dateLabel=document.createElement('span');dateLabel.className='report-activity-label';dateLabel.textContent='REPORT DATE';
  const dateValue=document.createElement('strong');dateValue.textContent=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
- dateBox.append(dateLabel,dateValue);bar.append(dateBox);
+ const liveTime=document.createElement('small');liveTime.className='report-live-time';
+ dateBox.append(dateLabel,dateValue,liveTime);bar.append(dateBox);
  const categories=[
   ['OPENING','sfc_stock_samples'],['PRODUCTION','sfc_production_samples'],['SALES','sfc_sales_samples']
  ];
