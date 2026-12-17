@@ -31,7 +31,7 @@ const saveRecord=(key,record)=>{const rows=readRecords(key);rows.push({...record
 const updateRecord=(key,recordId,patch)=>{const rows=readRecords(key),i=rows.findIndex(x=>x.recordId===recordId);if(i<0)return false;rows[i]={...rows[i],...patch,updatedAt:new Date().toISOString()};localStorage.setItem(key,JSON.stringify(rows));return true;};
 const todayRows=key=>readRecords(key).filter(x=>x.date===dayKey);
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
-function showRole(){roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;subRoleArea.innerHTML='';const grid=document.getElementById('roleGrid');if(grid)grid.hidden=false;const leadership=document.querySelector('.leadership-group');if(leadership)leadership.hidden=false;const operations=document.querySelector('.operations-group');if(operations)operations.hidden=false;document.querySelectorAll('.role-card').forEach(card=>card.disabled=false);}
+function showRole(){roleScreen.classList.remove('showing-subrole');roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;subRoleArea.innerHTML='';const grid=document.getElementById('roleGrid');if(grid)grid.hidden=false;const leadership=document.querySelector('.leadership-group');if(leadership)leadership.hidden=false;const operations=document.querySelector('.operations-group');if(operations)operations.hidden=false;document.querySelectorAll('.role-card').forEach(card=>card.disabled=false);}
 function updatePowerSubmissionStatus(){const badge=document.getElementById('powerReportStatus');if(!badge)return;const submitted=readRecords('sfc_power_reports').some(r=>r.date===dayKey);badge.textContent=submitted?'Submitted':'Not Submitted';badge.className='power-status-badge '+(submitted?'is-submitted':'is-pending');}
 function updatePowerDashboardClock(){
  const dateNode=document.getElementById('powerTodayDate'),timeNode=document.getElementById('powerTodayTime');
@@ -40,7 +40,7 @@ function updatePowerDashboardClock(){
 }
 updatePowerDashboardClock();setInterval(updatePowerDashboardClock,1000);
 function showDashboard(){
- roleScreen.hidden=true;dashboardScreen.hidden=false;detailScreen.hidden=true;
+ roleScreen.classList.remove('showing-subrole');roleScreen.hidden=true;dashboardScreen.hidden=false;detailScreen.hidden=true;
  const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath.includes('General Incharge')?'General Incharge':selectedPath[selectedPath.length-1];
  document.getElementById('dashboardTitle').textContent=role+' Dashboard';
  document.getElementById('rolePath').textContent=selectedPath.join('  ›  ');
@@ -68,6 +68,7 @@ function showDashboard(){
 function choiceButtons(items,onChoose){const row=document.createElement('div');row.className='choice-row';items.forEach(item=>{const b=document.createElement('button');b.className='choice-btn';b.textContent=item;b.onclick=()=>onChoose(item);row.appendChild(b)});return row;}
 function chooseRole(role){
  selectedPath=[role];
+ if(role==='Production')roleScreen.classList.add('showing-subrole');
  subRoleArea.hidden=false;
  subRoleArea.innerHTML='';
  const grid=document.getElementById('roleGrid');
@@ -75,7 +76,7 @@ function chooseRole(role){
   if(grid)grid.hidden=true;
   const leadership=document.querySelector('.leadership-group');if(leadership)leadership.hidden=true;const operations=document.querySelector('.operations-group');if(operations)operations.hidden=true;
   subRoleArea.innerHTML='<div class="subrole-topline"><span class="subrole-kicker">PRODUCTION DEPARTMENT</span><button type="button" class="subrole-back" id="backToSections">← All Sections</button></div><h3>Select Your Incharge Role</h3><p class="muted small">Choose your responsibility to continue.</p>';
-  document.getElementById('backToSections').onclick=()=>{subRoleArea.hidden=true;subRoleArea.innerHTML='';if(grid)grid.hidden=false;const leadership=document.querySelector('.leadership-group');if(leadership)leadership.hidden=false;const operations=document.querySelector('.operations-group');if(operations)operations.hidden=false;selectedPath=[];};
+  document.getElementById('backToSections').onclick=()=>{roleScreen.classList.remove('showing-subrole');subRoleArea.hidden=true;subRoleArea.innerHTML='';if(grid)grid.hidden=false;const leadership=document.querySelector('.leadership-group');if(leadership)leadership.hidden=false;const operations=document.querySelector('.operations-group');if(operations)operations.hidden=false;selectedPath=[];};
   const cards=document.createElement('div');cards.className='production-role-grid';
   [['General Incharge','All Units','Overall production monitoring'],['Shift Incharge','Assigned Unit & Shift','Shift-wise production entry']].forEach(([type,tagline,desc])=>{
    const b=document.createElement('button');b.type='button';b.className='production-role-card';
