@@ -665,29 +665,38 @@ function renderPowerEntry(root,startEditingRecord=null){
 function renderPowerReportDetail(root,record){
  makeHead(root,'DAILY POWER REPORT',powerDateLabel(record.date),'Submitted by '+(record.employee||'Electrical')+' · '+new Date(record.submittedAt).toLocaleString('en-IN'),false);
  addPowerReportNavigation(root);
- // Use the saved snapshot when available; older reports fall back to the current SML Profile.
+ // Prefer non-empty historical profile values; use the current SML Profile for missing legacy fields.
  const currentProfile=readPowerProfile();
- const savedProfile={...currentProfile,...(record?.powerProfileSnapshot||{}),
-  ...(record?.serviceNumber!==undefined?{serviceNumber:record.serviceNumber}:{}),
-  ...(record?.solarPlantName!==undefined?{solarPlantName:record.solarPlantName}:{}),
-  ...(record?.solarPlantCapacityMW!==undefined?{solarPlantCapacityMW:record.solarPlantCapacityMW}:{}),
-  ...(record?.maxMD?{maxMD:record.maxMD}:{}),
-  ...(record?.maxSolarGenerationUnits?{maxSolarGenerationUnits:record.maxSolarGenerationUnits}:{})};
+ const snapshot=record?.powerProfileSnapshot||{};
+ const textValue=(key)=>snapshot[key]!==undefined&&snapshot[key]!==null&&String(snapshot[key]).trim()!==''?snapshot[key]:(record?.[key]!==undefined&&record?.[key]!==null&&String(record[key]).trim()!==''?record[key]:(currentProfile[key]??''));
+ const numberValue=(key)=>Number(snapshot[key]||record?.[key]||currentProfile[key]||defaultPowerProfile[key]||0);
+ const savedProfile={
+  ...currentProfile,
+  serviceNumber:textValue('serviceNumber'),
+  solarPlantName:textValue('solarPlantName'),
+  solarPlantCapacityMW:textValue('solarPlantCapacityMW'),
+  maxMD:numberValue('maxMD'),
+  maxSolarGenerationUnits:numberValue('maxSolarGenerationUnits')
+ };
  const mdLimit=Number(savedProfile.maxMD||2350);
  const mdExceeded=Number(record.mdRecorded||0)>mdLimit;
  renderPowerProfileSummary(root,savedProfile);
  if(mdExceeded){const warning=document.createElement('p');warning.className='power-md-warning';warning.textContent='⚠ WARNING: Maximum MD exceeded. Recorded '+powerFmt(record.mdRecorded,2)+' KVA against '+powerFmt(mdLimit,2)+' KVA. Report was submitted.';root.append(warning);}
- // Rebuild derived daily values from the original shift/DG inputs to avoid stale stored totals.
+ // Legacy reports may contain saved calculated totals but not the original shift/DG inputs.
+ const hasInputs=(r,keys)=>keys.some(k=>r?.[k]!==undefined&&r?.[k]!==null&&r[k]!=='');
+ const dailyUnits=r=>hasInputs(r,['aShift','bShift','cShift'])?Number(r.aShift||0)+Number(r.bShift||0)+Number(r.cShift||0):Number(r.dayUnits||0);
+ const dailyDgUnits=r=>hasInputs(r,['dg750Units','dg180Units'])?Number(r.dg750Units||0)+Number(r.dg180Units||0):Number(r.totalDgUnits||0);
+ const dailyDiesel=r=>hasInputs(r,['dg750Diesel','dg180Diesel'])?Number(r.dg750Diesel||0)+Number(r.dg180Diesel||0):Number(r.dayDiesel||0);
  const viewRecord={...record};
- viewRecord.dayUnits=Number(record.aShift||0)+Number(record.bShift||0)+Number(record.cShift||0);
+ viewRecord.dayUnits=dailyUnits(record);
  viewRecord.generationPercent=Number(savedProfile.maxSolarGenerationUnits)>0?Number(record.dayGeneration||0)/Number(savedProfile.maxSolarGenerationUnits)*100:0;
- viewRecord.totalDgUnits=Number(record.dg750Units||0)+Number(record.dg180Units||0);
- viewRecord.dayDiesel=Number(record.dg750Diesel||0)+Number(record.dg180Diesel||0);
+ viewRecord.totalDgUnits=dailyDgUnits(record);
+ viewRecord.dayDiesel=dailyDiesel(record);
  const monthRecords=readRecords(powerReportKey).filter(r=>monthKey(r.date)===monthKey(record.date)&&r.date<=record.date);
  const sum=key=>monthRecords.reduce((n,r)=>n+Number(r[key]||0),0);
- const tillUnits=monthRecords.reduce((n,r)=>n+Number(r.aShift||0)+Number(r.bShift||0)+Number(r.cShift||0),0);
+ const tillUnits=monthRecords.reduce((n,r)=>n+dailyUnits(r),0);
  const tillGeneration=sum('dayGeneration');
- const tillDiesel=monthRecords.reduce((n,r)=>n+Number(r.dg750Diesel||0)+Number(r.dg180Diesel||0),0);
+ const tillDiesel=monthRecords.reduce((n,r)=>n+dailyDiesel(r),0);
  const totals={
   tillUnits,tillGeneration,tillDiesel,
   dg750Run:minutesDuration(monthRecords.reduce((n,r)=>n+durationMinutes(r.dg750Run),0)),
