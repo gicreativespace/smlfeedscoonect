@@ -401,7 +401,7 @@ function renderUnifiedDailyTable(root,forceView=false){
  table.append(body);wrap.append(table);
  if(!editable){root.append(wrap);if(forceView)renderLastUpdated(root);const note=document.createElement('p');note.className='report-footnote';note.textContent='View only · All quantities are in MT.';root.append(note);return;}
  const form=document.createElement('form');form.className='entry-submit';
- form.innerHTML='<div class="entry-form-heading"><b>Entry Details</b><span>Only your permitted fields are editable</span></div><div class="field-grid"><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Entry Date</label><input name="entryDate" type="date" required></div></div>';
+ form.innerHTML='';
  form.elements.entryDate.value=dayKey;form.elements.entryDate.readOnly=true;form.append(wrap);if(employeeName){form.elements.employee.value=employeeName;if(production)form.elements.employee.readOnly=true;}
  const submit=document.createElement('button');submit.className='primary-btn';submit.type='submit';
  submit.textContent=godown?'Submit Opening Stock →':salesMode?'Submit Sales →':'Update Production →';
