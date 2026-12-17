@@ -515,6 +515,7 @@ function renderPowerEntry(root){
   e.preventDefault();
   const selectedDate=date.value;
   if(readRecords(powerReportKey).some(x=>x.date===selectedDate)){feedback.textContent='A report already exists for this date.';return;}
+  const mdValue=Number(form.elements.mdRecorded.value||0);if(mdValue>2350){feedback.textContent='MD Recorded cannot exceed 2350 KVA.';form.elements.mdRecorded.focus();return;}
   for(const key of ['powerCutTime','dg750Run','dg180Run']){const value=form.elements[key].value||'00:00';if(!/^\d{1,3}:[0-5]\d$/.test(value)){feedback.textContent='Enter all durations in HH:MM format.';form.elements[key].focus();return;}}
   updateCumulative();
   const record={date:selectedDate,employee:empInput.value.trim(),submittedAt:new Date().toISOString()};
