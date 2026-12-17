@@ -58,3 +58,6 @@
 .entry-submit .save-feedback{order:3}
 .summary-card strong{overflow-wrap:anywhere}
 @media(max-width:600px){.home-entry-panel{padding:15px}.entry-form-heading{align-items:flex-start;flex-direction:column;gap:4px}}
+
+/* Role-specific Day Report entry action */
+.entry-icon-btn{display:inline-flex;align-items:center;gap:9px;margin:0 0 14px auto;padding:10px 16px;border:1px solid #BFE4EA;border-radius:13px;background:linear-gradient(135deg,#087D99,#20B6D2);color:#fff;font:800 13px 'Nunito Sans',Arial,sans-serif;box-shadow:0 7px 18px rgba(8,125,153,.16);cursor:pointer}.entry-icon-btn span{font-size:19px;line-height:1}.entry-icon-btn:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(8,125,153,.2)}.incharges-role-card{order:-1;border-color:#A9DDE5;background:linear-gradient(145deg,#F0FBFD,#fff)}
