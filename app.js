@@ -677,38 +677,53 @@ function renderPowerReportList(root,mode='daily'){
   if(!m||!list.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No daily reports submitted for this month.';summary.append(empty);note.textContent='Monthly summary will appear after daily reports are submitted.';return;}
   const latest=list[list.length-1];
   const section=(heading,subtitle,items)=>{
-   const panel=document.createElement('section');panel.className='power-view-section';
+   const panel=document.createElement('section');panel.className='power-view-section power-month-section';
+   const top=document.createElement('div');top.className='power-month-section-head';
    const h=document.createElement('h3');h.textContent=heading;
    const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=subtitle;
-   const grid=document.createElement('div');grid.className='power-view-grid';
+   top.append(h,p);
+   const grid=document.createElement('div');grid.className='power-view-grid power-month-metrics';
    items.forEach(([label,value,unit=''])=>{
-    const item=document.createElement('div');item.className='power-view-item';
+    const item=document.createElement('div');item.className='power-view-item power-month-metric';
     const name=document.createElement('span');name.textContent=label;
     const val=document.createElement('b');val.textContent=(typeof value==='number'?powerFmt(value,2):value)+(unit?' '+unit:'');
     item.append(name,val);grid.append(item);
    });
-   panel.append(h,p,grid);summary.append(panel);
+   panel.append(top,grid);summary.append(panel);
   };
-  const reportCount=document.createElement('div');reportCount.className='power-month-stat';
-  reportCount.innerHTML='<span>Reports Submitted</span><b>'+list.length+'</b><small>Days</small>';summary.append(reportCount);
-  section('01 · APEPDCL','Monthly grid power summary',[
+  const overview=document.createElement('div');overview.className='power-month-overview';
+  const overviewItems=[
+   ['REPORT DAYS',String(list.length),'Days'],
+   ['APEPDCL',powerFmt(sum('dayUnits'),2),'Units'],
+   ['SOLAR',powerFmt(sum('dayGeneration'),2),'Units'],
+   ['TOTAL DG',powerFmt(sum('totalDgUnits'),2),'Units']
+  ];
+  overviewItems.forEach(([label,value,unit])=>{
+   const card=document.createElement('div');card.className='power-month-kpi';
+   const name=document.createElement('span');name.textContent=label;
+   const number=document.createElement('b');number.textContent=value;
+   const suffix=document.createElement('small');suffix.textContent=unit;
+   card.append(name,number,suffix);overview.append(card);
+  });
+  summary.append(overview);
+  section('01 · APEPDCL','Grid power',[
    ['Day Units Consumption',sum('dayUnits'),'Units'],
    ['Till Date Units Consumption',Number(latest.tillUnits||0),'Units'],
    ['MD Recorded · Max 2350 KVA',Math.max(...list.map(r=>Number(r.mdRecorded||0))),'KVA'],
    ['Power Cut Duration',minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.powerCutTime),0)),'HH:MM']
   ]);
-  section('02 · SOLAR','Monthly solar generation summary',[
+  section('02 · SOLAR','Solar generation',[
    ['Total Day Generation',sum('dayGeneration'),'Units'],
    ['Generation %',sum('dayGeneration')/4000*100,'%'],
    ['Till Date Generation',Number(latest.tillGeneration||0),'Units']
   ]);
-  section('03 · 750 KVA DG','Monthly generator summary',[
+  section('03 · 750 KVA DG','Generator 1',[
    ['Run Time',run750,'HH:MM'],['DG Units',sum('dg750Units'),'Units'],['Diesel Consumption',sum('dg750Diesel'),'L']
   ]);
-  section('04 · 180 KVA DG','Monthly generator summary',[
+  section('04 · 180 KVA DG','Generator 2',[
    ['Run Time',run180,'HH:MM'],['DG Units',sum('dg180Units'),'Units'],['Diesel Consumption',sum('dg180Diesel'),'L']
   ]);
-  section('05 · TOTAL DG SUMMARY','Combined monthly DG totals',[
+  section('05 · TOTAL DG SUMMARY','Combined generator totals',[
    ['Total DG Units',sum('totalDgUnits'),'Units'],['Day Diesel Consumption',sum('dayDiesel'),'L']
   ]);
   note.textContent='Consolidated from '+list.length+' submitted daily report(s). Use Download Excel to export this month.';
