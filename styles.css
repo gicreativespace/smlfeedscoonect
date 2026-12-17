@@ -92,3 +92,17 @@
 .report-update-meta time{color:#6D858D;font-size:9px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .report-update-empty{margin:0;padding:11px 0 3px;color:#9AAEB3;font-size:11px}
 @media(max-width:760px){.report-updates-grid{grid-template-columns:1fr}.report-updates-section{padding:14px}.report-updates-heading{align-items:flex-start;flex-direction:column;gap:4px}.report-update-card{padding:12px}}
+
+/* Dashboard entry and sales status summary */
+.summary-strip{align-items:stretch}
+.entry-status-card{grid-row:span 1}
+.entry-status-list{display:flex;flex-direction:column;gap:5px;margin:8px 0 9px}
+.entry-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #EDF3F4;font-size:11px;color:#45636C}
+.entry-status-row:last-child{border-bottom:0}
+.entry-status-badge{flex-shrink:0;padding:3px 7px;border-radius:20px;font-size:9px;line-height:1.35;font-weight:900;white-space:nowrap}
+.entry-status-badge.is-complete{background:#E4F5EE;color:#23745D}
+.entry-status-badge.is-pending{background:#FFF4DE;color:#9A6A16}
+.entry-status-badge.is-waiting{background:#EAF5FC;color:#26719A}
+.entry-status-badge.is-returned{background:#FCEBEC;color:#B34D55}
+.entry-status-card>small{display:block;margin-top:7px}
+@media(min-width:721px){.summary-strip{grid-template-columns:minmax(180px,.8fr) minmax(300px,1.35fr) minmax(190px,.85fr)}}
