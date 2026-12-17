@@ -5,6 +5,7 @@ const subRoleArea=document.getElementById('subRoleArea');
 const workspaceGrid=document.getElementById('workspaceGrid');
 let selectedPath=[];
 const today=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
+const dayKey=new Date().toLocaleDateString('en-CA');
 document.getElementById('todayDate').textContent=today;
 
 const workspaceByRole={
@@ -21,7 +22,10 @@ const feedData={
  Monodon:{items:['1C','2C','2P','3S','3P','4S','4M','4L'],columns:['Opening','Production','Sale','Closing'],production:[1]}
 };
 let activeFeed='Vannamei';
-
+const readRecords=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return[]}};
+const saveRecord=(key,record)=>{const rows=readRecords(key);rows.push(record);localStorage.setItem(key,JSON.stringify(rows))};
+const todayRows=key=>readRecords(key).filter(x=>x.date===dayKey);
+const num=v=>Number.isFinite(Number(v))?Number(v):0;
 function showRole(){roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;}
 function showDashboard(){
  roleScreen.hidden=true;dashboardScreen.hidden=false;detailScreen.hidden=true;
@@ -58,79 +62,97 @@ function finishRole(){localStorage.setItem('sfc_last_role',JSON.stringify(select
 document.querySelectorAll('.role-card').forEach(btn=>btn.addEventListener('click',()=>chooseRole(btn.dataset.role)));
 document.getElementById('changeRoleBtn').onclick=showRole;
 document.getElementById('backBtn').onclick=showDashboard;
-
-function openDetail(title,desc){
- dashboardScreen.hidden=true;detailScreen.hidden=false;
- document.getElementById('detailTitle').textContent=title;
- document.getElementById('detailSubtitle').textContent=desc;
- const content=document.getElementById('detailContent');content.innerHTML='';
- if(['Production Entry','My Shift Report','Production Reports'].includes(title)){
-  renderFeedReport(content,title);
-  return;
- }
- const box=document.createElement('div');box.className='placeholder';
- box.innerHTML='<h3></h3><p>This section is included in the development scaffold. Its exact entry fields and approval workflow will be added after the report formats are confirmed.</p><p><b>Current role:</b></p>';
- box.querySelector('h3').textContent=title;box.lastElementChild.append(document.createTextNode(selectedPath.join(' › ')));
- content.appendChild(box);
-}
-function renderFeedReport(root,title){
- const isEntry=title==='Production Entry';
- const isShift=selectedPath.includes('Shift Incharge');
- const unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'Unit 1';
- const shift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'';
+function makeHead(root,kicker,title,subtitle){
  const head=document.createElement('div');head.className='feed-report-head';
- head.innerHTML='<div><span class="report-kicker">PRODUCTION REPORT</span><h2>Feed-wise Production</h2><p>Choose a feed to view its item-wise report.</p></div><span class="report-date">'+today+'</span>';
- root.appendChild(head);
- const switcher=document.createElement('div');switcher.className='feed-switch';
- ['Vannamei','Monodon'].forEach(feed=>{
-  const btn=document.createElement('button');btn.type='button';btn.className='feed-option'+(feed===activeFeed?' active':'');btn.textContent=feed+' Feed';
-  btn.setAttribute('aria-pressed',feed===activeFeed?'true':'false');
-  btn.onclick=()=>{activeFeed=feed;renderFeedReport(root,title);};switcher.appendChild(btn);
- });
- root.appendChild(switcher);
- const meta=document.createElement('div');meta.className='feed-context';
- meta.innerHTML='<span>Selected feed</span><strong>'+activeFeed+' Feed</strong><span class="context-divider"></span><span>'+ (isShift?unit+' · '+shift:'All Units · Consolidated View')+'</span>';
- root.appendChild(meta);
- const data=feedData[activeFeed];
- const wrap=document.createElement('div');wrap.className='feed-table-wrap';
+ const left=document.createElement('div');const tag=document.createElement('span');tag.className='report-kicker';tag.textContent=kicker;
+ const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=subtitle;
+ left.append(tag,h,p);const date=document.createElement('span');date.className='report-date';date.textContent=today;head.append(left,date);root.append(head);
+}
+function makeFeedSwitch(root,onChange){
+ const sw=document.createElement('div');sw.className='feed-switch';
+ ['Vannamei','Monodon'].forEach(feed=>{const b=document.createElement('button');b.type='button';b.className='feed-option'+(feed===activeFeed?' active':'');b.textContent=feed+' Feed';b.setAttribute('aria-pressed',feed===activeFeed?'true':'false');b.onclick=()=>onChange(feed);sw.append(b)});
+ root.append(sw);
+}
+function getOpening(feed,item){
+ const rows=todayRows('sfc_stock_samples').filter(x=>x.feed===feed);
+ const latest=rows[rows.length-1];if(!latest)return {u1:0,u2:0,total:0};
+ if(feed==='Vannamei'){const u1=num(latest.values[item]?.u1),u2=num(latest.values[item]?.u2);return {u1,u2,total:u1+u2};}
+ const total=num(latest.values[item]?.opening);return {u1:0,u2:0,total};
+}
+function getProduction(feed,item){
+ const rows=todayRows('sfc_production_samples').filter(x=>x.feed===feed&&x.values[item]!=null);
+ if(feed==='Monodon')return {u1:0,u2:0,u3:0,total:rows.reduce((s,x)=>s+num(x.values[item]),0)};
+ const sums={u1:0,u2:0,u3:0};
+ rows.forEach(x=>{const k=x.unit==='Unit 1'?'u1':x.unit==='Unit 2'?'u2':'u3';sums[k]+=num(x.values[item]);});
+ return {...sums,total:sums.u1+sums.u2+sums.u3};
+}
+function getSales(feed,item){return todayRows('sfc_sales_samples').filter(x=>x.feed===feed&&x.item===item).reduce((s,x)=>s+num(x.quantity),0)}
+function renderDailyReport(root){
+ makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','Opening + Production − Sale = Closing');
+ makeFeedSwitch(root,feed=>{activeFeed=feed;renderDailyReport(root)});
+ const data=feedData[activeFeed],wrap=document.createElement('div');wrap.className='feed-table-wrap';
  const table=document.createElement('table');table.className='feed-table';
- const thead=document.createElement('thead'),hr=document.createElement('tr');
- ['Item',...data.columns].forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.appendChild(th);});
- thead.appendChild(hr);table.appendChild(thead);
+ const headers=activeFeed==='Vannamei'?['Item','U1 Opening','U2 Opening','U1 Production','U2 Production','U3 Production','Sale','Closing']:['Item','Opening','Production','Sale','Closing'];
+ const thead=document.createElement('thead'),trh=document.createElement('tr');headers.forEach(x=>{const th=document.createElement('th');th.textContent=x;trh.append(th)});thead.append(trh);table.append(thead);
  const tbody=document.createElement('tbody');
  data.items.forEach(item=>{
-  const tr=document.createElement('tr');const itemCell=document.createElement('th');itemCell.scope='row';itemCell.textContent=item;tr.appendChild(itemCell);
-  data.columns.forEach((col,index)=>{
-   const td=document.createElement('td');
-   const canEdit=isEntry&&isShift&&data.production.includes(index);
-   if(canEdit){
-    const input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.inputMode='decimal';input.placeholder='0';input.setAttribute('aria-label',item+' '+col);
-    input.dataset.item=item;input.dataset.column=col;input.className='qty-input';td.appendChild(input);
-   }else{td.textContent='—';td.className='empty-value';}
-   tr.appendChild(td);
-  });
-  tbody.appendChild(tr);
+  const opening=getOpening(activeFeed,item),prod=getProduction(activeFeed,item),sale=getSales(activeFeed,item),closing=opening.total+prod.total-sale;
+  const values=activeFeed==='Vannamei'?[item,opening.u1,opening.u2,prod.u1,prod.u2,prod.u3,sale,closing]:[item,opening.total,prod.total,sale,closing];
+  const tr=document.createElement('tr');values.forEach((v,i)=>{const td=document.createElement(i===0?'th':'td');if(i===0)td.scope='row';td.textContent=i===0?v:num(v).toLocaleString('en-IN',{maximumFractionDigits:2});if(i===values.length-1)td.className='closing-value';tr.append(td)});tbody.append(tr);
  });
- table.appendChild(tbody);wrap.appendChild(table);root.appendChild(wrap);
- const foot=document.createElement('div');foot.className='report-footnote';
- foot.textContent=isEntry?'Enter production only in your assigned unit column. Opening, sale and closing values are shown in the consolidated report.':'Opening, production, sale and closing columns follow the approved feed-wise report format.';
- root.appendChild(foot);
- if(isEntry){
-  const form=document.createElement('form');form.className='entry-submit';
-  form.innerHTML='<div class="field-grid"><div class="field"><label for="entryEmployee">Employee Name</label><input id="entryEmployee" name="employee" required placeholder="Enter your name"></div><div class="field"><label for="entryShift">Shift</label><select id="entryShift" name="shift" required><option value="">Select shift</option><option>Shift 1</option><option>Shift 2</option><option>Shift 3</option></select></div></div><button class="primary-btn" type="submit">Save Production Entry <span>→</span></button><p class="save-feedback" aria-live="polite"></p>';
-  const shiftSelect=form.querySelector('#entryShift');if(shift)shiftSelect.value=shift;
-  form.addEventListener('submit',e=>{
-   e.preventDefault();
-   const employee=form.querySelector('#entryEmployee').value.trim();const chosenShift=shiftSelect.value;
-   if(!employee||!chosenShift)return;
-   const values={};form.closest('.detail-panel').querySelectorAll('.qty-input').forEach(input=>{values[input.dataset.item]=input.value===''?null:Number(input.value);});
-   const record={feed:activeFeed,unit,shift:chosenShift,employee,values,submittedAt:new Date().toISOString(),status:'Development sample'};
-   const key='sfc_production_samples';const records=JSON.parse(localStorage.getItem(key)||'[]');records.push(record);localStorage.setItem(key,JSON.stringify(records));
-   form.querySelector('.save-feedback').textContent='Sample entry saved on this device. Firebase sync will be connected later.';
-   form.querySelector('button').textContent='Saved ✓';
-  });
-  root.appendChild(form);
- }
+ table.append(tbody);wrap.append(table);root.append(wrap);
+ const note=document.createElement('p');note.className='report-footnote';note.textContent='Today’s locally saved development entries only. Final approval and shared cloud data will be connected with Firebase later.';root.append(note);
+}
+function renderProductionEntry(root,title){
+ const unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'Unit 1',savedShift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'';
+ makeHead(root,'PRODUCTION ENTRY','Feed-wise Production','Enter production quantities for your assigned unit.');
+ makeFeedSwitch(root,feed=>{activeFeed=feed;renderProductionEntry(root,title)});
+ const data=feedData[activeFeed];
+ const meta=document.createElement('div');meta.className='feed-context';meta.textContent=activeFeed+' Feed  ·  '+unit+(savedShift?' · '+savedShift:'');root.append(meta);
+ const wrap=document.createElement('div');wrap.className='feed-table-wrap';const table=document.createElement('table');table.className='feed-table';
+ const hr=document.createElement('tr');['Item','Production Qty'].forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th)});const thead=document.createElement('thead');thead.append(hr);table.append(thead);
+ const tbody=document.createElement('tbody'),inputs=[];
+ data.items.forEach(item=>{const tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;const td=document.createElement('td'),input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.inputMode='decimal';input.placeholder='0';input.className='qty-input';input.dataset.item=item;inputs.push(input);td.append(input);tr.append(th,td);tbody.append(tr)});table.append(tbody);wrap.append(table);root.append(wrap);
+ const form=document.createElement('form');form.className='entry-submit';form.innerHTML='<div class="field-grid"><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Shift</label><select name="shift" required><option value="">Select shift</option><option>Shift 1</option><option>Shift 2</option><option>Shift 3</option></select></div></div><button class="primary-btn" type="submit">Save Production Entry →</button><p class="save-feedback" aria-live="polite"></p>';
+ const shiftSelect=form.querySelector('select');if(savedShift)shiftSelect.value=savedShift;
+ form.onsubmit=e=>{e.preventDefault();const values={};inputs.forEach(i=>values[i.dataset.item]=i.value===''?null:num(i.value));if(!Object.values(values).some(v=>v!==null)){form.querySelector('.save-feedback').textContent='Enter at least one production quantity.';return;}saveRecord('sfc_production_samples',{date:dayKey,feed:activeFeed,unit,shift:shiftSelect.value,employee:form.elements.employee.value.trim(),values,submittedAt:new Date().toISOString()});form.querySelector('.save-feedback').textContent='Sample production entry saved on this device.';form.querySelector('button').textContent='Saved ✓';};
+ root.append(form);
+}
+function renderStockEntry(root){
+ makeHead(root,'GODOWN','Opening Stock Entry','Enter the day opening stock by feed and item.');
+ makeFeedSwitch(root,feed=>{activeFeed=feed;renderStockEntry(root)});
+ const data=feedData[activeFeed],van=activeFeed==='Vannamei';
+ const wrap=document.createElement('div');wrap.className='feed-table-wrap';const table=document.createElement('table');table.className='feed-table';
+ const hr=document.createElement('tr');(van?['Item','Unit 1 Opening','Unit 2 Opening']:['Item','Opening Stock']).forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th)});const thead=document.createElement('thead');thead.append(hr);table.append(thead);
+ const tbody=document.createElement('tbody'),inputs=[];
+ data.items.forEach(item=>{const tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;tr.append(th);(van?['u1','u2']:['opening']).forEach(key=>{const td=document.createElement('td'),input=document.createElement('input');input.type='number';input.min='0';input.step='any';input.inputMode='decimal';input.placeholder='0';input.className='qty-input';input.dataset.item=item;input.dataset.unit=key;inputs.push(input);td.append(input);tr.append(td)});tbody.append(tr)});table.append(tbody);wrap.append(table);root.append(wrap);
+ const form=document.createElement('form');form.className='entry-submit';form.innerHTML='<div class="field-grid"><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Stock Date</label><input name="stockDate" type="date" required></div></div><button class="primary-btn" type="submit">Save Opening Stock →</button><p class="save-feedback" aria-live="polite"></p>';form.elements.stockDate.value=dayKey;
+ form.onsubmit=e=>{e.preventDefault();const values={};inputs.forEach(i=>{values[i.dataset.item]??={};values[i.dataset.item][i.dataset.unit]=i.value===''?0:num(i.value)});saveRecord('sfc_stock_samples',{date:form.elements.stockDate.value,feed:activeFeed,employee:form.elements.employee.value.trim(),values,submittedAt:new Date().toISOString()});form.querySelector('.save-feedback').textContent='Opening stock saved on this device. Latest entry is used in today’s report.';form.querySelector('button').textContent='Saved ✓';};
+ root.append(form);
+}
+function renderSalesEntry(root){
+ makeHead(root,'SALES','Sales Transaction','Record each sale separately. Daily totals update automatically.');
+ makeFeedSwitch(root,feed=>{activeFeed=feed;renderSalesEntry(root)});
+ const form=document.createElement('form');form.className='entry-submit';
+ const items=feedData[activeFeed].items;
+ form.innerHTML='<div class="field-grid"><div class="field"><label>Item</label><select name="item" required></select></div><div class="field"><label>Quantity Sold</label><input name="quantity" type="number" min="0.01" step="any" required placeholder="Enter quantity"></div><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Sale Date</label><input name="saleDate" type="date" required></div></div><button class="primary-btn" type="submit">Save Sales Transaction →</button><p class="save-feedback" aria-live="polite"></p>';
+ const select=form.elements.item;items.forEach(item=>{const o=document.createElement('option');o.value=item;o.textContent=item;select.append(o)});form.elements.saleDate.value=dayKey;
+ form.onsubmit=e=>{e.preventDefault();saveRecord('sfc_sales_samples',{date:form.elements.saleDate.value,feed:activeFeed,item:select.value,quantity:num(form.elements.quantity.value),employee:form.elements.employee.value.trim(),submittedAt:new Date().toISOString()});form.querySelector('.save-feedback').textContent='Sales transaction saved. You can enter the next sale separately.';form.reset();form.elements.saleDate.value=dayKey;};
+ root.append(form);
+ const sales=todayRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
+ const list=document.createElement('div');list.className='transaction-list';const h=document.createElement('h3');h.textContent='Today’s Transactions';list.append(h);
+ if(!sales.length){const p=document.createElement('p');p.className='muted small';p.textContent='No sales entered today.';list.append(p)}else sales.slice().reverse().forEach(s=>{const row=document.createElement('div');row.className='transaction-row';const left=document.createElement('span');left.textContent=s.item+' · '+s.employee;const right=document.createElement('b');right.textContent=num(s.quantity).toLocaleString('en-IN')+' qty';row.append(left,right);list.append(row)});
+ root.append(list);
+}
+function openDetail(title,desc){
+ dashboardScreen.hidden=true;detailScreen.hidden=false;
+ document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
+ const content=document.getElementById('detailContent');content.innerHTML='';
+ if(['Production Entry','My Shift Report','Production Reports'].includes(title)){renderProductionEntry(content,title);return;}
+ if(title==='Stock Entry'){renderStockEntry(content);return;}
+ if(title==='Sales Entry'){renderSalesEntry(content);return;}
+ if(['Daily Report','Final Daily Report'].includes(title)){renderDailyReport(content);return;}
+ const box=document.createElement('div');box.className='placeholder';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent='This section is part of the development preview. Its detailed workflow will be added after the remaining report fields are confirmed.';box.append(h,p);content.append(box);
 }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 let deferredPrompt;
