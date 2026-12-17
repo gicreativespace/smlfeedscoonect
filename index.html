@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087D99">
+  <meta name="description" content="Sandhya Feeds Connect — One Team. One Platform.">
+  <title>Sandhya Feeds Connect</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">SF</div>
+        <div>
+          <div class="brand-name">Sandhya Feeds Connect</div>
+          <div class="brand-sub">One Team. One Platform.</div>
+        </div>
+      </div>
+      <button class="install-btn" id="installBtn" hidden>Install App</button>
+    </header>
+
+    <main>
+      <section id="roleScreen" class="screen">
+        <div class="welcome">
+          <p class="eyebrow">SANDHYA MARINES LTD</p>
+          <h1>Welcome to <span>Sandhya Feeds Connect</span></h1>
+          <p class="muted">Select your department and role to continue.</p>
+        </div>
+        <div class="panel role-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Select Role</h2>
+              <p class="muted small">Development preview · Login will be connected later</p>
+            </div>
+            <span class="dev-pill">DEVELOPMENT MODE</span>
+          </div>
+          <div class="role-grid" id="roleGrid">
+            <button class="role-card" data-role="Management"><span class="role-icon">⌂</span><b>Management</b><small>Final reports & overview</small></button>
+            <button class="role-card" data-role="Manager"><span class="role-icon">▦</span><b>Manager</b><small>Review & approval</small></button>
+            <button class="role-card" data-role="Incharges"><span class="role-icon">◫</span><b>Incharges</b><small>General / Shift Incharge</small></button>
+            <button class="role-card" data-role="Electrical"><span class="role-icon">ϟ</span><b>Electrical</b><small>Power report entry</small></button>
+            <button class="role-card" data-role="Godown"><span class="role-icon">▤</span><b>Godown</b><small>Opening stock entry</small></button>
+            <button class="role-card" data-role="Sales"><span class="role-icon">₹</span><b>Sales</b><small>Sales transactions</small></button>
+          </div>
+          <div id="subRoleArea" class="subrole-area" hidden></div>
+        </div>
+      </section>
+
+      <section id="dashboardScreen" class="screen" hidden>
+        <div class="dashboard-head">
+          <div>
+            <p class="eyebrow">SANDHYA MARINES LTD</p>
+            <h1 id="dashboardTitle">Dashboard</h1>
+            <p class="muted" id="rolePath"></p>
+          </div>
+          <button class="outline-btn" id="changeRoleBtn">Change Role</button>
+        </div>
+        <div class="summary-strip">
+          <div class="summary-card"><span class="summary-label">Today</span><strong id="todayDate">—</strong><small>Daily operations</small></div>
+          <div class="summary-card"><span class="summary-label">Report status</span><strong class="status-text">Development</strong><small>Sample workspace</small></div>
+          <div class="summary-card"><span class="summary-label">Last updated</span><strong>Not submitted</strong><small>Waiting for entry</small></div>
+        </div>
+        <div class="section-title"><div><h2>Workspace</h2><p class="muted small">Choose an available section.</p></div></div>
+        <div id="workspaceGrid" class="workspace-grid"></div>
+        <div class="notice"><b>Development preview:</b> Entries are sample-only and are not sent to a server. Firebase Authentication and Firestore will be added after the workflows are finalized.</div>
+      </section>
+
+      <section id="detailScreen" class="screen" hidden>
+        <div class="dashboard-head">
+          <div><p class="eyebrow">WORKSPACE</p><h1 id="detailTitle">Daily Report</h1><p class="muted" id="detailSubtitle"></p></div>
+          <button class="outline-btn" id="backBtn">Back</button>
+        </div>
+        <div id="detailContent" class="panel detail-panel"></div>
+      </section>
+    </main>
+    <footer><span>Sandhya Marines Ltd</span><span>Sandhya Feeds Connect · One Team. One Platform.</span></footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

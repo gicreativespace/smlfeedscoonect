@@ -1,0 +1,13 @@
+{
+  "name": "Sandhya Feeds Connect",
+  "short_name": "Sandhya Feeds",
+  "description": "One Team. One Platform.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4FCFD",
+  "theme_color": "#087D99",
+  "icons": [
+    {"src":"./assets/app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
