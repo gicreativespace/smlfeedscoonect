@@ -44,3 +44,17 @@
 .transaction-row:last-child{border-bottom:0}.transaction-row b{color:var(--teal);white-space:nowrap}
 
 .secondary-btn{border:1px solid #CFE5E9;background:#fff;color:#087D99;border-radius:9px;padding:8px 11px;font:700 12px "Nunito Sans",Arial,sans-serif;cursor:pointer;white-space:nowrap}.secondary-btn:hover{border-color:#20B6D2;background:#F0FAFC}.primary-btn:disabled{opacity:.45;cursor:not-allowed}.transaction-row{align-items:center;flex-wrap:wrap}
+
+/* Home-first entry form and report freshness */
+.home-entry-panel{margin:0 0 22px;padding:22px}
+.home-entry-panel[hidden]{display:none}
+.home-entry-panel .feed-report-head{margin-bottom:14px}
+.entry-form-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;color:var(--ink)}
+.entry-form-heading span{font-size:11px;color:var(--muted);font-weight:700}
+.entry-submit{display:flex;flex-direction:column;gap:12px}
+.entry-submit .field-grid{order:0;margin:0}
+.entry-submit .feed-table-wrap{order:1}
+.entry-submit .primary-btn{order:2}
+.entry-submit .save-feedback{order:3}
+.summary-card strong{overflow-wrap:anywhere}
+@media(max-width:600px){.home-entry-panel{padding:15px}.entry-form-heading{align-items:flex-start;flex-direction:column;gap:4px}}
