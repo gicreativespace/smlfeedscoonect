@@ -464,7 +464,7 @@ function renderPowerEntry(root){
   const grid=document.createElement('div');grid.className='power-fields-grid';
   group.fields.forEach(field=>grid.append(powerFieldInput(field)));section.append(grid);form.append(section);sections.push(section);
  });
- const runningMount=document.createElement('div');runningMount.className='power-running-mount';form.insertBefore(runningMount,sections[3]);
+ const runningMount=document.createElement('div');runningMount.className='power-running-mount';form.insertBefore(runningMount,employee);
  const employee=document.createElement('div');employee.className='power-entry-footer';
  const emp=document.createElement('div');emp.className='power-field';const empLabel=document.createElement('label');empLabel.textContent='Submitted By';empLabel.htmlFor='powerEmployee';const empInput=document.createElement('input');empInput.id='powerEmployee';empInput.name='employee';empInput.required=true;empInput.placeholder='Enter employee name';emp.append(empLabel,empInput);
  const submit=document.createElement('button');submit.type='submit';submit.className='primary-btn';submit.textContent='Submit Daily Power Report →';employee.append(emp,submit);form.append(employee);
@@ -518,7 +518,7 @@ function renderPowerEntry(root){
   const record={date:selectedDate,employee:empInput.value.trim(),submittedAt:new Date().toISOString()};
   powerNumberKeys.forEach(k=>record[k]=Number(form.elements[k]?.value||0));
   ['powerCutTime','dg750Run','dg180Run'].forEach(k=>record[k]=form.elements[k]?.value||'00:00');
-  record.dayUnits=val('dayUnits');record.generationPercent=val('generationPercent');record.totalDgUnits=val('totalDgUnits');record.dayDiesel=val('dayDiesel');
+  record.dayUnits=val('dayUnits');record.tillUnits=val('tillUnits');record.generationPercent=val('generationPercent');record.tillGeneration=val('tillGeneration');record.totalDgUnits=val('totalDgUnits');record.dayDiesel=val('dayDiesel');record.tillDiesel=monthTotals(selectedDate).tillDiesel+record.dayDiesel;
   saveRecord(powerReportKey,record);
   feedback.textContent='Daily Power Report submitted successfully.';
   lockExisting(record);
