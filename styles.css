@@ -251,3 +251,51 @@
 .power-excel-btn{min-height:44px;padding:10px 16px;white-space:nowrap}
 .power-edit-report{margin:10px 0 0;min-height:42px;padding:10px 15px;border-color:#A9DDE5;background:#F0FAFC;font-weight:900}
 @media(max-width:520px){.power-month-tools{grid-template-columns:1fr}.power-excel-btn{width:100%}.power-today-status{align-items:flex-start;flex-direction:column;gap:7px}}
+
+/* Fixed app chrome: persistent header/footer with a dedicated scroll area */
+html{min-height:100%;scroll-padding-top:104px;scroll-padding-bottom:100px}
+body{min-height:100vh;padding-top:0;padding-bottom:0}
+.app-shell{min-height:100vh}
+.topbar{position:fixed;z-index:100;top:0;left:50%;transform:translateX(-50%);width:min(1076px,calc(100% - 44px));height:82px;padding:0 22px;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 5px 22px rgba(8,91,112,.07);border:1px solid rgba(220,236,239,.9);border-top:0;border-radius:0 0 18px 18px}
+main{padding-top:104px;padding-bottom:112px;min-height:100vh}
+.screen{min-height:calc(100vh - 216px)}
+.app-footer{position:fixed;z-index:100;bottom:0;left:50%;transform:translateX(-50%);width:min(1076px,calc(100% - 44px));min-height:78px;padding:10px 22px;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -5px 22px rgba(8,91,112,.06);border:1px solid rgba(220,236,239,.9);border-bottom:0;border-radius:18px 18px 0 0;align-items:center}
+.credit-trigger{appearance:none;border:0;background:transparent;color:#174D5A;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 9px;border-radius:10px;cursor:pointer;font-family:inherit;text-align:left;line-height:1.25}
+.credit-trigger:hover,.credit-trigger:focus-visible{background:#EAF8FA;outline:2px solid #BCE5EB;outline-offset:1px}
+.credit-trigger span{font-size:12px;font-weight:900;letter-spacing:.1px}
+.credit-trigger small{font-size:10px;font-weight:700;color:#6B858D}
+.header-credit{margin-left:auto;margin-right:12px;align-items:flex-end;white-space:nowrap}
+.footer-credit{align-items:flex-start}
+.footer-product{font-size:10px;color:#78939A;font-weight:800;text-align:right}
+.gi-modal-backdrop{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:18px;background:rgba(5,34,41,.58);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.gi-modal-backdrop[hidden]{display:none}
+.gi-modal{position:relative;width:min(420px,100%);padding:34px 28px 30px;border:1px solid rgba(255,255,255,.8);border-radius:28px;background:linear-gradient(155deg,#F8FFFF 0%,#E6F5F4 100%);box-shadow:0 24px 80px rgba(0,30,38,.3);text-align:center;color:#073B43;animation:giModalIn .22s ease-out}
+@keyframes giModalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.gi-modal-close{position:absolute;right:14px;top:12px;width:34px;height:34px;border:1px solid #CFE5E4;border-radius:50%;background:#fff;color:#42666A;font-size:23px;line-height:1;cursor:pointer}
+.gi-logo-mark{width:104px;height:104px;margin:4px auto 18px;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#073B43,#087D83);color:#F4D98B;font-size:43px;font-weight:900;letter-spacing:-4px;border:3px solid #D7B967;box-shadow:0 9px 24px rgba(7,59,67,.2),inset 0 0 0 5px rgba(255,255,255,.1)}
+.gi-modal h2{margin:0;color:#073B43;font-size:27px;letter-spacing:-.7px}
+.gi-modal h3{margin:0;color:#087E83;font-size:21px;font-weight:900}
+.gi-initiative{margin:8px 0 0;color:#668286;font-size:11px;font-weight:800;letter-spacing:.2px}
+.gi-modal-rule{height:1px;margin:22px 8px;background:linear-gradient(90deg,transparent,#B7D8D5,transparent)}
+.gi-contact-title{margin:0 0 6px;color:#073B43;font-size:19px;font-weight:900}
+.gi-contact-copy{margin:0 auto 20px;max-width:290px;color:#607D80;font-size:13px;line-height:1.55}
+.gi-whatsapp-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px 18px;border-radius:14px;background:linear-gradient(135deg,#159B61,#20B96F);box-shadow:0 8px 18px rgba(22,163,98,.2);color:#fff;text-decoration:none;font-size:14px;font-weight:900}
+.gi-whatsapp-btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.gi-whatsapp-btn span{font-size:19px}
+body.gi-modal-open{overflow:hidden}
+@media(max-width:720px){
+ .topbar{width:calc(100% - 20px);height:72px;padding:0 10px;border-radius:0 0 14px 14px;gap:6px}
+ .brand{gap:8px;min-width:0}.brand-logo{width:43px;height:43px}.brand-name{font-size:13px;white-space:nowrap}.brand-sub{font-size:10px}
+ .header-credit{margin:0 0 0 auto;padding:5px 4px;max-width:48%;white-space:normal;text-align:right;align-items:flex-end}
+ .credit-trigger span{font-size:10px}.credit-trigger small{font-size:8px}
+ .install-btn{font-size:10px;padding:8px}
+ main{padding-top:88px;padding-bottom:100px}
+ .screen{min-height:calc(100vh - 188px);padding-top:22px;padding-bottom:26px}
+ .app-footer{width:calc(100% - 20px);min-height:76px;padding:8px 10px;border-radius:14px 14px 0 0;gap:6px}
+ .footer-credit span{font-size:10px}.footer-credit small{font-size:8px}.footer-product{font-size:8px}
+ .gi-modal{padding:30px 22px 24px}
+}
+@media(max-width:390px){
+ .brand-logo{width:38px;height:38px}.brand-name{font-size:11px}.brand-sub{font-size:9px}
+ .header-credit{max-width:46%}.header-credit span{font-size:9px}.header-credit small{font-size:7px}
+}
