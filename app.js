@@ -178,8 +178,8 @@ function renderShiftReports(root){
  makeHead(root,'PRODUCTION','Production Updates','Live production entries from all Units and Shifts. No approval workflow.');
  const records=factoryRows('sfc_production_samples').slice().sort((a,b)=>(Date.parse(b.updatedAt||b.submittedAt)||0)-(Date.parse(a.updatedAt||a.submittedAt)||0));
  const panel=document.createElement('div');panel.className='transaction-list';
- const heading=document.createElement('h3');heading.textContent='Unit-wise Production Updates';panel.append(heading);
- ['Unit 1','Unit 2','Unit 3'].forEach(unit=>{
+ const heading=document.createElement('h3');heading.textContent='Unit-wise & Monodon Production Updates';panel.append(heading);
+ ['Unit 1','Unit 2','Unit 3','Monodon'].forEach(unit=>{
   const section=document.createElement('div');section.className='shift-unit-block';
   const title=document.createElement('h3');title.textContent=unit;section.append(title);
   ['A','B','C','General'].forEach(shift=>{
