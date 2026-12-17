@@ -28,6 +28,12 @@ const todayRows=key=>readRecords(key).filter(x=>x.date===dayKey);
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
 function showRole(){roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;subRoleArea.innerHTML='';const grid=document.getElementById('roleGrid');if(grid)grid.hidden=false;const leadership=document.querySelector('.leadership-group');if(leadership)leadership.hidden=false;const operations=document.querySelector('.operations-group');if(operations)operations.hidden=false;document.querySelectorAll('.role-card').forEach(card=>card.disabled=false);}
 function updatePowerSubmissionStatus(){const badge=document.getElementById('powerReportStatus');if(!badge)return;const submitted=readRecords('sfc_power_reports').some(r=>r.date===dayKey);badge.textContent=submitted?'Submitted':'Not Submitted';badge.className='power-status-badge '+(submitted?'is-submitted':'is-pending');}
+function updatePowerDashboardClock(){
+ const dateNode=document.getElementById('powerTodayDate'),timeNode=document.getElementById('powerTodayTime');
+ if(dateNode)dateNode.textContent=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
+ if(timeNode)timeNode.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date());
+}
+updatePowerDashboardClock();setInterval(updatePowerDashboardClock,1000);
 function showDashboard(){
  roleScreen.hidden=true;dashboardScreen.hidden=false;detailScreen.hidden=true;
  const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath.includes('General Incharge')?'General Incharge':selectedPath[selectedPath.length-1];
@@ -35,7 +41,8 @@ function showDashboard(){
  document.getElementById('rolePath').textContent=selectedPath.join('  ›  ');
  const homeEntry=document.getElementById('homeEntryPanel');if(homeEntry){homeEntry.remove();}
  const isElectrical=role==='Electrical';
- const powerStatus=document.querySelector('.power-today-status');if(powerStatus)powerStatus.hidden=!isElectrical;updatePowerSubmissionStatus();
+ const powerCard=document.getElementById('powerDashboardCard');if(powerCard)powerCard.hidden=!isElectrical;
+ updatePowerSubmissionStatus();updatePowerDashboardClock();
  const homeReportPanel=document.querySelector('.home-report-panel');
  if(homeReportPanel)homeReportPanel.hidden=isElectrical;
  const summary=document.querySelector('.summary-strip');
