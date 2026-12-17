@@ -122,6 +122,14 @@ function latestEntryStamp(key){
 function renderReportActivity(root){
  const bar=document.createElement('section');bar.className='report-activity-bar';
 
+ const dateBox=document.createElement('div');dateBox.className='report-activity-date';
+ const dateLabel=document.createElement('span');dateLabel.className='report-activity-label';dateLabel.textContent='REPORT DATE';
+ const dateValue=document.createElement('strong');dateValue.textContent=today;
+ const liveTime=document.createElement('small');liveTime.className='report-live-time';
+ const updateLiveTime=()=>{liveTime.textContent='Live Time · '+new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date());};
+ updateLiveTime();setInterval(updateLiveTime,1000);
+ dateBox.append(dateLabel,dateValue,liveTime);bar.append(dateBox);
+
  const categories=[
   ['OPENING','sfc_stock_samples'],['PRODUCTION','sfc_production_samples'],['SALES','sfc_sales_samples']
  ];
