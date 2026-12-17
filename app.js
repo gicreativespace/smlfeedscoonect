@@ -11,8 +11,8 @@ document.getElementById('todayDate').textContent=today;
 const workspaceByRole={
  Management:[['Final Daily Report','View approved production, stock and sales summary','▥'],['Power Report','Electrical daily power summary','ϟ'],['Department Overview','View department status','◫']],
  Manager:[['Production Approval','Review consolidated production and approval status','✓'],['Power Report','View Electrical daily report','ϟ']],
- 'General Incharge':[['Shift Report','Shift-wise reports and consolidated production','▦'],['Power Report','View Electrical report','ϟ'],['Corrections','Review returned entries and corrections','↻']],
- 'Shift Incharge':[['My Shift Report','Review and submit shift report','▤'],['Power Report','View Electrical report','ϟ']],
+ 'General Incharge':[['Power Report','View Electrical report','ϟ'],['Corrections','Review returned entries and corrections','↻']],
+ 'Shift Incharge':[['Power Report','View Electrical report','ϟ']],
  Electrical:[['Power Report Entry','Enter APEPDCL, Solar and DG readings','ϟ'],['Submitted Power Reports','View previous submissions','▤']],
  Godown:[],
  Sales:[]
