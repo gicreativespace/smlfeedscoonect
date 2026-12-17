@@ -695,6 +695,8 @@ function renderPowerReportDetail(root,record){
   dg180Run:minutesDuration(monthRecords.reduce((n,r)=>n+durationMinutes(r.dg180Run),0)),
   dg180Units:sum('dg180Units'),dg180Diesel:sum('dg180Diesel')
  };
+ viewRecord.tillUnits=tillUnits;
+ viewRecord.tillGeneration=tillGeneration;
  powerFields.forEach(group=>{
   const section=document.createElement('section');section.className='power-view-section';
   const h=document.createElement('h3');h.textContent=group.section;const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=group.subtitle;section.append(h,p);
