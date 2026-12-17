@@ -55,6 +55,7 @@ function updatePowerDashboardClock(){
 }
 updatePowerDashboardClock();setInterval(updatePowerDashboardClock,1000);
 function showDashboard(){
+ document.getElementById('detailScreen')?.classList.remove('power-report-active');
  roleScreen.classList.remove('showing-subrole');setActiveScreen(dashboardScreen);
  const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath.includes('General Incharge')?'General Incharge':selectedPath[selectedPath.length-1];
  document.getElementById('dashboardTitle').textContent=role+' Dashboard';
@@ -133,6 +134,7 @@ if(entryStatusToggle){
 
 let detailBackHandler=()=>showDashboard();
 function addPowerReportNavigation(root){
+ document.getElementById('detailScreen')?.classList.add('power-report-active');
  const nav=document.createElement('nav');nav.className='power-report-nav';nav.setAttribute('aria-label','Power report navigation');
  const back=document.createElement('button');back.type='button';back.className='power-report-nav-btn power-report-nav-back';back.innerHTML='<span class="power-report-nav-icon" aria-hidden="true">←</span><span class="power-report-nav-copy"><b>Back</b><small>Previous page</small></span>';back.addEventListener('click',()=>detailBackHandler());
  const home=document.createElement('button');home.type='button';home.className='power-report-nav-btn power-report-nav-home';home.innerHTML='<span class="power-report-nav-icon" aria-hidden="true">⌂</span><span class="power-report-nav-copy"><b>Dashboard</b><small>Go to Role Home</small></span>';home.addEventListener('click',()=>showDashboard());
@@ -916,6 +918,7 @@ function renderMonthlyFile(root){
  };select.addEventListener('change',draw);draw();
 }
 function renderPowerSectionHub(root){
+ document.getElementById('detailScreen')?.classList.remove('power-report-active');
  makeHead(root,'ELECTRICAL DEPARTMENT','Power Section','Daily entry, reports and SML power configuration.',false);
  const cards=document.createElement('div');cards.className='workspace-grid power-section-cards';
  const items=[
@@ -930,6 +933,7 @@ function renderPowerReportsHub(root){renderPowerSectionHub(root);}
 
 
 function openDetail(title,desc){
+ document.getElementById('detailScreen')?.classList.remove('power-report-active');
  detailBackHandler=()=>showDashboard();
  setActiveScreen(detailScreen);
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
