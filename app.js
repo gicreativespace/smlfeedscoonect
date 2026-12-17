@@ -400,6 +400,18 @@ function renderUnifiedDailyTable(root,forceView=false){
   cell(tr,sale,salesMode,item,'sale');
   const closing=document.createElement('td');closing.className='closing-value';closing.textContent=(opening.total+p.total-sale).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(closing);body.append(tr);
  });
+ const totalRow=document.createElement('tr');totalRow.className='daily-total-row';
+ const totalLabel=document.createElement('th');totalLabel.scope='row';totalLabel.textContent='TOTAL';totalRow.append(totalLabel);
+ const totals={u1Opening:0,u2Opening:0,opening:0,u1Production:0,u2Production:0,u3Production:0,sale:0,closing:0};
+ data.items.forEach(item=>{
+  const opening=getOpening(activeFeed,item),p=getProduction(activeFeed,item),sale=salesFor(item);
+  if(van){totals.u1Opening+=opening.u1;totals.u2Opening+=opening.u2;}else totals.opening+=opening.total;
+  totals.u1Production+=p.u1;totals.u2Production+=p.u2;totals.u3Production+=p.u3;
+  totals.sale+=sale;totals.closing+=opening.total+p.total-sale;
+ });
+ const totalKeys=van?['u1Opening','u2Opening','u1Production','u2Production','u3Production','sale','closing']:['opening','u1Production','u2Production','u3Production','sale','closing'];
+ totalKeys.forEach(key=>{const td=document.createElement('td');td.textContent=totals[key].toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});if(key==='sale'||key==='closing')td.className='daily-total-highlight';totalRow.append(td);});
+ body.append(totalRow);
  table.append(body);wrap.append(table);
  if(!editable){root.append(wrap);if(forceView)renderLastUpdated(root);const note=document.createElement('p');note.className='report-footnote';note.textContent='View only · Production is included in stock closing only after Manager approval. All quantities are in MT.';root.append(note);return;}
  const form=document.createElement('form');form.className='entry-submit';
