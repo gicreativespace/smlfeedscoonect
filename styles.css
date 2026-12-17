@@ -1022,3 +1022,99 @@ main{padding-bottom:66px!important}
  .power-month-metric{padding:9px}
  .power-month-metric b{font-size:13px}
 }
+
+
+/* v61: monthly power report must stack as premium cards, never as a table/grid of sections */
+.power-month-panel .power-month-summary{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:13px!important;
+ width:100%!important;
+ margin:14px 0!important;
+}
+.power-month-panel .power-month-overview{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:11px!important;
+ width:100%!important;
+}
+.power-month-panel .power-month-section{
+ display:block!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ margin:0!important;
+ padding:17px!important;
+ border:1px solid #dcebed!important;
+ border-radius:16px!important;
+ background:linear-gradient(180deg,#ffffff 0%,#fbfefe 100%)!important;
+ box-shadow:0 5px 18px rgba(12,75,88,.045)!important;
+}
+.power-month-panel .power-month-section-head{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ gap:4px!important;
+ padding:0 0 11px!important;
+ margin:0 0 12px!important;
+ border-bottom:1px solid #e7f0f1!important;
+}
+.power-month-panel .power-month-section-head h3{
+ display:flex!important;
+ align-items:center!important;
+ gap:8px!important;
+ font-size:15px!important;
+ letter-spacing:.1px!important;
+}
+.power-month-panel .power-month-section-head .power-view-subtitle{
+ font-size:11px!important;
+ color:#789096!important;
+ text-align:left!important;
+}
+.power-month-panel .power-month-metrics{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:9px!important;
+ width:100%!important;
+}
+.power-month-panel .power-month-metric{
+ min-height:68px!important;
+ box-sizing:border-box!important;
+ justify-content:center!important;
+ padding:11px 12px!important;
+ border:1px solid #e8f0f1!important;
+ border-radius:12px!important;
+ background:#f7fbfc!important;
+}
+.power-month-panel .power-month-metric span{
+ font-size:10px!important;
+ line-height:1.35!important;
+ color:#70868c!important;
+}
+.power-month-panel .power-month-metric b{
+ font-size:15px!important;
+ line-height:1.25!important;
+ color:#14596a!important;
+ font-weight:900!important;
+}
+.power-month-panel .power-month-kpi{
+ min-height:96px!important;
+ justify-content:center!important;
+ padding:14px!important;
+ border:1px solid #d8e9ec!important;
+ border-radius:15px!important;
+ background:linear-gradient(145deg,#eff9fa,#ffffff)!important;
+}
+.power-month-panel .power-month-kpi b{font-size:clamp(19px,2.2vw,25px)!important}
+.power-month-panel .power-month-kpi span{font-size:10px!important;letter-spacing:.7px!important}
+.power-month-panel .power-entry-hint{display:block!important}
+@media(max-width:760px){
+ .power-month-panel .power-month-overview{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .power-month-panel .power-month-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .power-month-panel .power-month-section{padding:14px!important}
+ .power-month-panel .power-month-kpi{min-height:84px!important;padding:12px!important}
+}
+@media(max-width:390px){
+ .power-month-panel .power-month-metric{min-height:62px!important;padding:9px!important}
+ .power-month-panel .power-month-metric b{font-size:13px!important}
+}
