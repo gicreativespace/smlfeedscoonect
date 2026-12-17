@@ -7,6 +7,8 @@ let selectedPath=[];
 const today=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
 const dayKey=new Date().toLocaleDateString('en-CA');
 document.getElementById('todayDate').textContent=today;
+function updateTodayClock(){const node=document.getElementById('todayTime');if(node)node.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date());}
+updateTodayClock();setInterval(updateTodayClock,1000);
 
 const workspaceByRole={
  Management:[['Final Daily Report','View approved production, stock and sales summary','▥'],['Power Report','Electrical daily power summary','ϟ'],['Department Overview','View department status','◫']],
@@ -38,7 +40,7 @@ function showDashboard(){
  const homeReportPanel=document.querySelector('.home-report-panel');
  if(homeReportPanel)homeReportPanel.hidden=isElectrical;
  const summary=document.querySelector('.summary-strip');
- if(summary)summary.hidden=isElectrical;
+ if(summary)summary.hidden=false;
  const homeReport=document.getElementById('homeDayReport');if(homeReport){homeReport.innerHTML='';if(!isElectrical)renderUnifiedDailyTable(homeReport,true);}
  if(!isElectrical)updateDashboardSummary();
  const workspaceHeading=document.getElementById('workspaceSectionTitle');workspaceGrid.innerHTML='';workspaceGrid.hidden=!(workspaceByRole[role]||[]).length;if(workspaceHeading)workspaceHeading.hidden=workspaceGrid.hidden;
@@ -428,7 +430,7 @@ function powerFieldInput(field,record={}){
  const lab=document.createElement('label');lab.htmlFor='power_'+key;lab.textContent=label;wrap.append(lab);
  const input=document.createElement('input');input.id='power_'+key;input.name=key;input.dataset.powerKey=key;
  input.type=type==='duration'?'text':'number';
- if(input.type==='number'){input.min='0';input.step=type==='percent'?'0.01':'any';input.inputMode='decimal';}
+ if(input.type==='number'){input.min='0';if(key==='mdRecorded')input.max='2350';input.step=type==='percent'?'0.01':'any';input.inputMode='decimal';}
  else {input.inputMode='numeric';input.pattern='[0-9]{1,3}:[0-5][0-9]';}
  input.placeholder=type==='duration'?'HH:MM':'Enter value';
  if(record[key]!==undefined&&record[key]!==null)input.value=record[key];
@@ -464,7 +466,7 @@ function renderPowerEntry(root){
   const grid=document.createElement('div');grid.className='power-fields-grid';
   group.fields.forEach(field=>grid.append(powerFieldInput(field)));section.append(grid);form.append(section);sections.push(section);
  });
- const runningMount=document.createElement('div');runningMount.className='power-running-mount';form.insertBefore(runningMount,employee);
+ const runningMount=document.createElement('div');runningMount.className='power-running-mount';form.append(runningMount);
  const employee=document.createElement('div');employee.className='power-entry-footer';
  const emp=document.createElement('div');emp.className='power-field';const empLabel=document.createElement('label');empLabel.textContent='Submitted By';empLabel.htmlFor='powerEmployee';const empInput=document.createElement('input');empInput.id='powerEmployee';empInput.name='employee';empInput.required=true;empInput.placeholder='Enter employee name';emp.append(empLabel,empInput);
  const submit=document.createElement('button');submit.type='submit';submit.className='primary-btn';submit.textContent='Submit Daily Power Report →';employee.append(emp,submit);form.append(employee);
