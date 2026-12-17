@@ -711,7 +711,7 @@ function renderPowerMonthDetail(root,month,records){
  const run750=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg750Run),0));
  const run180=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg180Run),0));
  const solarLimitTotal=Number(readPowerProfile().maxSolarGenerationUnits||4000);
- const daysUpTo=Number(latest.date?.slice(8,10)||0);
+ const daysUpTo=list.length;
  const cumulativeSolarPercent=solarLimitTotal&&daysUpTo?sum('dayGeneration')/(solarLimitTotal*daysUpTo)*100:0;
  const section=(headingText,subtitle,items)=>{
   const panel=document.createElement('section');panel.className='power-view-section power-month-section';
