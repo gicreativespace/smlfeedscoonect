@@ -1492,3 +1492,46 @@ main{padding-bottom:66px!important}
     display:none!important;
   }
 }
+
+
+/* v86: PC-only vertical fit correction for the six role cards.
+   Reduce excess vertical spacing/card height so the role panel stays clear
+   of the footer. Mobile layout and header/footer styling are not changed. */
+@media(min-width:721px){
+  #roleScreen.screen:not([hidden]):not(.showing-subrole){
+    min-height:0!important;
+    padding-top:8px!important;
+    padding-bottom:14px!important;
+  }
+  #roleScreen.screen:not([hidden]):not(.showing-subrole) .welcome{
+    margin-top:0!important;
+    margin-bottom:14px!important;
+  }
+  #roleScreen.screen:not([hidden]):not(.showing-subrole) .role-panel{
+    padding:20px!important;
+  }
+  #roleScreen.screen:not([hidden]):not(.showing-subrole) .panel-heading{
+    margin-bottom:14px!important;
+  }
+  #roleScreen.screen:not([hidden]):not(.showing-subrole) .section-role-group{
+    margin-top:14px!important;
+  }
+  #roleScreen.screen:not([hidden]):not(.showing-subrole) .section-group-heading{
+    margin-bottom:8px!important;
+  }
+  #roleScreen.screen:not([hidden]):not(.showing-subrole) .role-grid,
+  #roleScreen.screen:not([hidden]):not(.showing-subrole) #roleGrid{
+    gap:12px!important;
+  }
+  #roleScreen.screen:not([hidden]):not(.showing-subrole) .role-card{
+    min-height:136px!important;
+    padding:15px!important;
+    gap:7px!important;
+  }
+  #roleScreen.screen:not([hidden]):not(.showing-subrole) .role-card .role-icon{
+    flex-basis:42px!important;
+    width:42px!important;
+    height:42px!important;
+    font-size:25px!important;
+  }
+}
