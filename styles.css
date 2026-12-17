@@ -987,3 +987,38 @@ main{padding-bottom:66px!important}
 
 /* Keep the Power Report date/time card visible only for Electrical login. */
 #powerDashboardCard[hidden]{display:none!important}
+
+
+/* v60: clean, scan-friendly monthly power report */
+.power-month-panel{padding:clamp(14px,2.2vw,22px);border-radius:18px}
+.power-month-panel>.power-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.power-month-panel>.power-list-heading h3{margin:0;color:#164e5a;font-size:clamp(17px,2vw,21px);letter-spacing:-.25px}
+.power-month-panel>.power-list-heading span{flex:0 0 auto;padding:6px 10px;border-radius:999px;background:#eaf7f8;color:#247184;font-size:11px;font-weight:800}
+.power-month-tools{margin:0 0 14px}
+.power-month-tools .power-month-select{min-height:44px;border:1px solid #cfe2e6;border-radius:11px;background:#fff;padding:0 13px;color:#174e5a;font-weight:700}
+.power-month-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 15px}
+.power-month-kpi{display:flex;flex-direction:column;gap:5px;min-width:0;padding:13px 14px;border:1px solid #dcebed;border-radius:13px;background:linear-gradient(145deg,#f5fbfc,#fff)}
+.power-month-kpi span{font-size:10px;letter-spacing:.8px;font-weight:850;color:#6c858b}
+.power-month-kpi b{font-size:clamp(17px,2vw,23px);line-height:1.15;color:#12647a;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.power-month-kpi small{font-size:10px;color:#789096;font-weight:700}
+.power-month-section{margin:0 0 11px;padding:15px 16px;border:1px solid #e0ebed;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(12,75,88,.035)}
+.power-month-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.power-month-section-head h3{margin:0;color:#174e5a;font-size:14px;font-weight:900}
+.power-month-section-head .power-view-subtitle{margin:0;text-align:right;font-size:10px;color:#809398}
+.power-month-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.power-month-metric{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;padding:10px 11px;border:1px solid #edf2f3;border-radius:10px;background:#f9fbfb}
+.power-month-metric span{font-size:10px;line-height:1.35;color:#71858a;font-weight:650}
+.power-month-metric b{font-size:14px;line-height:1.25;color:#164f5d;font-weight:850;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.power-month-panel>.power-entry-hint{margin:13px 2px 0;padding:10px 12px;border-radius:10px;background:#f1f8f9;color:#58777e;font-size:11px;line-height:1.5}
+@media(max-width:760px){
+ .power-month-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .power-month-kpi{padding:11px 12px}
+ .power-month-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .power-month-section{padding:13px}
+}
+@media(max-width:420px){
+ .power-month-section-head{align-items:flex-start;flex-direction:column;gap:3px}
+ .power-month-section-head .power-view-subtitle{text-align:left}
+ .power-month-metric{padding:9px}
+ .power-month-metric b{font-size:13px}
+}
