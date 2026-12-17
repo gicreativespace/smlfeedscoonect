@@ -1169,3 +1169,43 @@ main{padding-bottom:66px!important}
  .production-assignment-fields label{font-size:10px}
  .production-assignment-fields select{min-height:44px;padding:0 9px;font-size:13px}
 }
+
+
+/* Mobile layout safety: prevent page panels, headings and action controls from overlapping. */
+@media(max-width:720px){
+ html,body{max-width:100%;overflow-x:hidden}
+ .app-shell,main,.screen,#dashboardScreen,#detailScreen,.detail-panel,#detailContent{min-width:0;max-width:100%;width:100%}
+ .app-shell{overflow-x:clip}
+ main{padding-left:0!important;padding-right:0!important}
+ .dashboard-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-bottom:16px}
+ .dashboard-head>div{min-width:0;flex:1 1 180px}
+ .dashboard-head h1{font-size:clamp(20px,5.5vw,27px);overflow-wrap:anywhere}
+ #rolePath{overflow-wrap:anywhere;line-height:1.45}
+ #editEmployeeNameBtn,.dashboard-head button{max-width:100%;white-space:normal}
+ .summary-strip,.workspace-grid,.report-updates-grid{min-width:0}
+ .summary-card,.workspace-card,.report-update-card,.power-month-panel,.power-entry-section,.power-view-section{min-width:0;max-width:100%}
+ .feed-report-head{min-width:0}
+ .feed-table-wrap,.power-day-table-wrap,.power-month-table-wrap{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+ .feed-table{min-width:720px}
+ .entry-submit{min-width:0;max-width:100%;padding:12px}
+ .entry-submit>.primary-btn,.entry-submit>.secondary-btn{display:flex;width:100%;min-height:48px;align-items:center;justify-content:center;white-space:normal;text-align:center;margin:8px 0 0}
+ .save-feedback{display:block;min-width:0;max-width:100%;padding:11px 12px;border-radius:10px;line-height:1.45;overflow-wrap:anywhere}
+ .save-feedback.is-success{background:#eaf7f1;border:1px solid #bfe5d3;color:#176b4d;font-size:13px;font-weight:850}
+ .production-back-dashboard{margin-top:8px}
+ .report-update-row{min-width:0;gap:8px;flex-wrap:wrap}
+ .report-update-main{min-width:0;flex:1 1 120px}
+ .report-update-meta{max-width:100%;flex:0 1 auto}
+ .power-month-panel>.power-list-heading,.power-list-heading{flex-wrap:wrap;align-items:flex-start}
+ .power-month-panel>.power-list-heading h3{min-width:0;overflow-wrap:anywhere}
+ .detail-panel{padding:14px!important}
+}
+@media(max-width:420px){
+ .app-shell{padding-left:10px!important;padding-right:10px!important}
+ .topbar{margin-left:10px!important;margin-right:10px!important}
+ .app-footer{margin-left:10px!important;margin-right:10px!important}
+ .dashboard-head{gap:8px}
+ .dashboard-head h1{font-size:21px}
+ .summary-card{padding:12px}
+ .entry-submit{padding:10px}
+ .save-feedback.is-success{font-size:12px}
+}
