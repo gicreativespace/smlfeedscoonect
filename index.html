@@ -42,7 +42,7 @@
           <div class="role-grid" id="roleGrid">
             <button class="role-card" data-role="Management"><span class="role-icon">⌂</span><b>Management</b><small>Final reports & overview</small></button>
             <button class="role-card" data-role="Manager"><span class="role-icon">▦</span><b>Manager</b><small>Review & approval</small></button>
-            <button class="role-card" data-role="Incharges"><span class="role-icon">◫</span><b>Incharges</b><small>General / Shift Incharge</small></button>
+            <button class="role-card incharges-role-card" data-role="Incharges"><span class="role-icon">◫</span><b>Incharges</b><small>General / Shift Incharge</small></button>
             <button class="role-card" data-role="Electrical"><span class="role-icon">ϟ</span><b>Electrical</b><small>Power report entry</small></button>
             <button class="role-card" data-role="Godown"><span class="role-icon">▤</span><b>Godown</b><small>Opening stock entry</small></button>
             <button class="role-card" data-role="Sales"><span class="role-icon">₹</span><b>Sales</b><small>Sales transactions</small></button>
@@ -65,7 +65,6 @@
           <div class="summary-card"><span class="summary-label">Report status</span><strong class="status-text" id="dashboardReportStatus">Awaiting entries</strong><small>Approved production only in Day Report</small></div>
           <div class="summary-card"><span class="summary-label">Last updated</span><strong id="dashboardLastUpdated">Not updated</strong><small id="dashboardLastUpdatedBy">No entries submitted yet</small></div>
         </div>
-        <div id="homeEntryPanel" class="home-entry-panel panel" hidden></div>
         <div class="home-report-panel panel"><div class="section-title"><div><h2>Day Report</h2><p class="muted small">Live daily summary · Approved production only</p></div></div><div id="homeDayReport"></div></div>
         <div id="workspaceSectionTitle" class="section-title" style="margin-top:24px"><div><h2>Workspace</h2><p class="muted small">Your available actions.</p></div></div>
         <div id="workspaceGrid" class="workspace-grid"></div>
