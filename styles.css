@@ -69,3 +69,26 @@
 .last-updated-status{padding:3px 8px;border-radius:20px;background:#E3F5EF;color:#23745D;font-size:10px;font-weight:800}
 .last-updated-details{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;color:#52717A;font-size:11px}
 .last-updated-details time{font-variant-numeric:tabular-nums}
+
+
+/* Section-wise report update cards below the Day Report table */
+.report-updates-section{margin:22px 0 14px;padding:18px;border:1px solid #D7EBEF;border-radius:18px;background:linear-gradient(145deg,#F5FBFC,#FFFFFF);box-shadow:0 8px 24px rgba(8,91,112,.055)}
+.report-updates-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.report-updates-heading h3{margin:0;color:#174D5A;font-size:17px;letter-spacing:-.25px}
+.report-updates-heading>span{color:#78939A;font-size:10px;font-weight:800}
+.report-updates-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.report-update-card{min-width:0;padding:14px;border:1px solid #DCECEF;border-radius:14px;background:#fff}
+.report-update-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.report-update-card-head b{font-size:13px;color:#15596A}
+.report-update-count{padding:4px 7px;border-radius:20px;background:#EAF7F9;color:#087D99;font-size:9px;font-weight:900;white-space:nowrap}
+.report-update-subtitle{margin:4px 0 10px;color:#8299A0;font-size:10px}
+.report-update-list{display:flex;flex-direction:column;gap:0}
+.report-update-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #EDF3F4}
+.report-update-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.report-update-main strong{color:#345A64;font-size:11px}
+.report-update-main>span{color:#82969C;font-size:10px;overflow-wrap:anywhere}
+.report-update-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.report-update-state{color:#23745D;font-size:9px;font-weight:900}
+.report-update-meta time{color:#6D858D;font-size:9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.report-update-empty{margin:0;padding:11px 0 3px;color:#9AAEB3;font-size:11px}
+@media(max-width:760px){.report-updates-grid{grid-template-columns:1fr}.report-updates-section{padding:14px}.report-updates-heading{align-items:flex-start;flex-direction:column;gap:4px}.report-update-card{padding:12px}}
