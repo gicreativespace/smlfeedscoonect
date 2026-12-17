@@ -35,3 +35,10 @@
 .entry-submit .primary-btn{width:100%;padding:14px 18px;font-size:14px;box-shadow:0 6px 16px #087d991f}
 .save-feedback{margin:10px 0 0;color:var(--teal);font-size:12px;font-weight:700}
 @media(max-width:600px){.feed-report-head{display:block}.report-date{display:inline-block;margin-top:12px}.feed-report-head h2{font-size:20px}.feed-option{padding:13px 8px;font-size:13px}.feed-context{gap:7px}.entry-submit{padding:14px}.feed-table th,.feed-table td{padding:11px 9px}}
+
+
+.closing-value{font-weight:900;color:var(--teal);background:#F0FAFC}
+.transaction-list{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:15px;background:#FBFEFE}
+.transaction-list h3{margin:0 0 10px;font-size:15px}
+.transaction-row{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #EAF2F4;font-size:12px;color:#58747D}
+.transaction-row:last-child{border-bottom:0}.transaction-row b{color:var(--teal);white-space:nowrap}
