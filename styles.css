@@ -106,3 +106,17 @@
 .entry-status-badge.is-returned{background:#FCEBEC;color:#B34D55}
 .entry-status-card>small{display:block;margin-top:7px}
 @media(min-width:721px){.summary-strip{grid-template-columns:minmax(180px,.8fr) minmax(300px,1.35fr) minmax(190px,.85fr)}}
+
+/* Compact expandable Entry Status card */
+.entry-status-card{padding:15px 17px}
+.entry-status-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;background:transparent;text-align:left;cursor:pointer;color:inherit}
+.entry-status-toggle-copy{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.entry-status-overall{display:inline-flex;align-items:center;padding:5px 10px;border-radius:20px;font-size:12px;line-height:1.3;font-weight:900}
+.entry-status-overall.is-complete{background:#E4F5EE;color:#23745D}
+.entry-status-overall.is-pending{background:#FFF4DE;color:#9A6A16}
+.entry-status-overall.is-waiting{background:#EAF5FC;color:#26719A}
+.entry-status-chevron{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#EAF7F9;color:#087D99;font-size:20px;transition:transform .2s ease}
+.entry-status-toggle.is-expanded .entry-status-chevron{transform:rotate(180deg)}
+.entry-status-details{margin-top:13px;padding-top:10px;border-top:1px solid #EAF2F4}
+.entry-status-details[hidden]{display:none}
+.entry-status-card>small{display:block;margin-top:10px;line-height:1.4}
