@@ -6,15 +6,20 @@ const workspaceGrid=document.getElementById('workspaceGrid');
 let selectedPath=[];
 const today=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
 const dayKey=new Date().toLocaleDateString('en-CA');
+const factoryDayKey=()=>{const now=new Date();if(now.getHours()<6)now.setDate(now.getDate()-1);return now.toLocaleDateString('en-CA');};
+const factoryBounds=(key)=>{const start=new Date(key+'T06:00:00');const end=new Date(start);end.setDate(end.getDate()+1);return {start,end};};
+const factoryRows=(key,dateKey=factoryDayKey())=>{const {start,end}=factoryBounds(dateKey);return readRecords(key).filter(row=>{const stamp=row.updatedAt||row.submittedAt;if(stamp){const t=Date.parse(stamp);return Number.isFinite(t)&&t>=start.getTime()&&t<end.getTime();}return row.date===dateKey;});};
+const factoryMonth=dateKey=>dateKey.slice(0,7);
+
 
 const workspaceByRole={
- Management:[['Final Daily Report','View approved production, stock and sales summary','▥'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Department Overview','View department status','◫']],
- Manager:[['Production Approval','Review consolidated production and approval status','✓'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥']],
- 'General Incharge':[['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Corrections','Review returned entries and corrections','↻']],
- 'Shift Incharge':[['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥']],
+ Management:[['Production Reports','View production reports and approvals','▥'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Department Overview','View department status','◫']],
+ Manager:[['Production Approval','Review consolidated production and approval status','✓'],['Production Reports','View production reports','▥'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
+ 'General Incharge':[['Shift Report','Review all Unit & Shift production reports','▥'],['Production Reports','View production reports','▤'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Corrections','Review returned entries and corrections','↻']],
+ 'Shift Incharge':[['My Shift Report','View your Unit & Shift production reports','▥'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
  Electrical:[['Daily Power Report Entry','Submit today’s Electrical readings','ϟ'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥']],
- Godown:[],
- Sales:[]
+ Godown:[['Daily Opening Report','View daily opening stock entries','▤'],['Stock Entry','Submit opening stock','＋']],
+ Sales:[['Daily Sales Report','View daily sales entries','▤'],['Sales Entry','Submit daily sales','＋']]
 };
 const feedData={
  Vannamei:{items:['1C','2C','2P','3S','3SP','3P','4S','4M'],columns:['Unit 1 Opening','Unit 2 Opening','Unit 1 Production','Unit 2 Production','Unit 3 Production','Sale','Closing'],production:[2,3,4]},
@@ -764,10 +769,43 @@ function renderSalesEntry(root){
  if(!sales.length){const p=document.createElement('p');p.className='muted small';p.textContent='No sales entered today.';list.append(p)}else sales.slice().reverse().forEach(s=>{const row=document.createElement('div');row.className='transaction-row';const left=document.createElement('span');left.textContent=s.item+' · '+s.employee;const right=document.createElement('b');right.textContent=num(s.quantity).toLocaleString('en-IN')+' qty';row.append(left,right);const edit=document.createElement('button');edit.type='button';edit.className='secondary-btn';edit.textContent='Edit';edit.onclick=()=>{editId.value=s.recordId||'';select.value=s.item;form.elements.quantity.value=s.quantity;form.elements.employee.value=s.employee||'';form.elements.saleDate.value=s.date;form.querySelector('button').textContent='Update Sales Transaction →';form.scrollIntoView({behavior:'smooth',block:'center'});};row.append(edit);list.append(row)});
  root.append(list);
 }
+function factoryDateLabel(key){if(!key)return '—';const [y,m,d]=key.split('-');return d+'/'+m+'/'+y;}
+function factoryDatePicker(root,selected,onChange){const bar=document.createElement('div');bar.className='power-month-tools';const label=document.createElement('label');label.textContent='Factory Day (6:00 AM – next day 6:00 AM)';const input=document.createElement('input');input.type='date';input.value=selected;input.max=factoryDayKey();input.addEventListener('change',()=>onChange(input.value));bar.append(label,input);root.append(bar);}
+function renderFactoryDaily(root,kind){
+ makeHead(root,'FACTORY REPORTS',kind==='stock'?'Daily Opening Report':'Daily Sales Report','Factory day: 6:00 AM to next day 6:00 AM',false);
+ let selected=factoryDayKey();
+ const mount=document.createElement('div');root.append(mount);
+ const draw=()=>{mount.innerHTML='';const key=kind==='stock'?'sfc_stock_samples':'sfc_sales_samples';const rows=factoryRows(key,selected).sort((a,b)=>(a.feed||'').localeCompare(b.feed||''));
+ const wrap=document.createElement('div');wrap.className='power-month-panel';const heading=document.createElement('div');heading.className='power-list-heading';const h=document.createElement('h3');h.textContent=(kind==='stock'?'Opening Stock':'Sales')+' · '+factoryDateLabel(selected);const count=document.createElement('span');count.textContent=rows.length+' entries';heading.append(h,count);wrap.append(heading);
+ if(!rows.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No entries for this Factory Day.';wrap.append(empty);}
+ else {const table=document.createElement('table');table.className='power-day-table';const thead=document.createElement('thead');const tr=document.createElement('tr');(kind==='stock'?['Feed','Employee','Opening quantities','Updated at']:['Feed','Item','Quantity (MT)','Employee','Submitted at']).forEach(x=>{const th=document.createElement('th');th.textContent=x;tr.append(th)});thead.append(tr);table.append(thead);const body=document.createElement('tbody');rows.forEach(r=>{const tr=document.createElement('tr');const vals=kind==='stock'?[r.feed||'—',r.employee||'—',Object.entries(r.values||{}).map(([item,v])=>item+': '+(typeof v==='object'?(num(v.u1)+num(v.u2)):num(v))).join(' · '),new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit'}).format(new Date(r.updatedAt||r.submittedAt))]:[r.feed||'—',r.item||'—',num(r.quantity).toFixed(3),r.employee||'—',new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit'}).format(new Date(r.updatedAt||r.submittedAt))];vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});body.append(tr)});table.append(body);wrap.append(table);}
+ mount.append(wrap);};
+ factoryDatePicker(root,selected,value=>{selected=value;draw();});draw();
+}
+function renderMonthlyFile(root){
+ makeHead(root,'FILE','Monthly Sales & Stock Report','One combined monthly report table · based on Factory Days (6 AM – 6 AM)',false);
+ const all=[...factoryRows('sfc_sales_samples','1900-01-01'),...factoryRows('sfc_stock_samples','1900-01-01')];
+ const keys=[...new Set([...readRecords('sfc_sales_samples'),...readRecords('sfc_stock_samples')].map(r=>{const stamp=r.updatedAt||r.submittedAt;return stamp?factoryMonth((()=>{const d=new Date(stamp);if(d.getHours()<6)d.setDate(d.getDate()-1);return d.toLocaleDateString('en-CA')})()):factoryMonth(r.date||'');}).filter(Boolean))].sort().reverse();
+ const toolbar=document.createElement('div');toolbar.className='power-month-tools';const select=document.createElement('select');select.className='power-month-select';keys.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(k+'-01T00:00:00'));select.append(o)});if(keys.includes(factoryMonth(factoryDayKey())))select.value=factoryMonth(factoryDayKey());toolbar.append(select);root.append(toolbar);
+ const panel=document.createElement('section');panel.className='power-month-panel';root.append(panel);
+ const draw=()=>{panel.innerHTML='';const month=select.value;const sales=readRecords('sfc_sales_samples').filter(r=>{const stamp=r.updatedAt||r.submittedAt;let d=r.date||'';if(stamp){const dt=new Date(stamp);if(dt.getHours()<6)dt.setDate(dt.getDate()-1);d=dt.toLocaleDateString('en-CA');}return d.slice(0,7)===month;});const stock=readRecords('sfc_stock_samples').filter(r=>{const stamp=r.updatedAt||r.submittedAt;let d=r.date||'';if(stamp){const dt=new Date(stamp);if(dt.getHours()<6)dt.setDate(dt.getDate()-1);d=dt.toLocaleDateString('en-CA');}return d.slice(0,7)===month;});
+ const head=document.createElement('div');head.className='power-list-heading';const title=document.createElement('h3');title.textContent='Monthly Report · '+(month||'No data');const total=document.createElement('span');total.textContent=sales.length+' sales entries · '+stock.length+' stock entries';head.append(title,total);panel.append(head);
+ const table=document.createElement('table');table.className='power-day-table';const thead=document.createElement('thead');const hr=document.createElement('tr');['Report Type','Feed','Item / Stock Detail','Quantity / Opening','Employee','Factory Date'].forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th)});thead.append(hr);table.append(thead);const body=document.createElement('tbody');
+ const add=(type,r)=>{const tr=document.createElement('tr');const vals=type==='Sales'?['Sales',r.feed||'—',r.item||'—',num(r.quantity).toFixed(3)+' MT',r.employee||'—',r.date||'—']:['Stock',r.feed||'—',Object.keys(r.values||{}).join(', '),Object.entries(r.values||{}).map(([k,v])=>k+': '+(typeof v==='object'?(num(v.u1)+num(v.u2)):num(v))).join(' · '),r.employee||'—',r.date||'—'];vals.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});body.append(tr)};
+ sales.forEach(r=>add('Sales',r));stock.forEach(r=>add('Stock',r));if(!sales.length&&!stock.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=6;td.textContent='No monthly sales or stock records.';tr.append(td);body.append(tr);}table.append(body);panel.append(table);
+ };select.addEventListener('change',draw);draw();
+}
 function openDetail(title,desc){
  dashboardScreen.hidden=true;detailScreen.hidden=false;
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
+ if(title==='Monthly Reports File'){renderMonthlyFile(content);return;}
+ if(title==='Daily Opening Report'){renderFactoryDaily(content,'stock');return;}
+ if(title==='Daily Sales Report'){renderFactoryDaily(content,'sales');return;}
+ if(title==='Production Reports'){renderShiftReports(content);return;}
+ if(title==='My Shift Report'){renderMyShiftReports(content);return;}
+ if(title==='Stock Entry'){renderUnifiedDailyTable(content,false);return;}
+ if(title==='Sales Entry'){renderUnifiedDailyTable(content,false);return;}
  if(title==='Daily Power Report Entry'||title==='Power Report Entry'){renderPowerEntry(content);return;}
  if(title==='Daily Power Reports'){renderPowerReportList(content,'daily');return;}
  if(title==='Monthly Power Reports'){renderPowerReportList(content,'monthly');return;}
