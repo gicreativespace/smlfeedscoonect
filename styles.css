@@ -957,3 +957,30 @@ main{padding-bottom:66px!important}
 #roleScreen #subRoleArea[hidden]{
  display:none!important;
 }
+
+
+/* v46: shared report date, live clock and independent entry update status */
+.report-activity-bar{
+ display:grid;grid-template-columns:1.2fr repeat(3,minmax(0,1fr));align-items:stretch;
+ gap:10px;margin:0 0 18px;padding:13px 15px;border:1px solid #dcebea;
+ border-radius:16px;background:linear-gradient(120deg,#f5fbfb,#ffffff);
+ box-shadow:0 5px 18px rgba(8,92,110,.055);min-width:0;
+}
+.report-activity-date,.report-activity-item{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.report-activity-date{padding-right:12px;border-right:1px solid #dcebea}
+.report-activity-label{font-size:10px;font-weight:800;letter-spacing:1.05px;color:#628087}
+.report-activity-date strong,.report-activity-time{font-size:16px;line-height:1.2;font-weight:800;color:#124e5a;white-space:nowrap}
+.report-live-time{font-size:11px;font-weight:650;color:#52737a;white-space:nowrap}
+.report-activity-state{font-size:10px;font-weight:750;line-height:1.2}
+.report-activity-state.is-updated{color:#16835f}
+.report-activity-state.is-not-updated{color:#89999d}
+.report-activity-item{padding-left:10px}
+@media(max-width:600px){
+ .report-activity-bar{grid-template-columns:1.15fr repeat(3,minmax(0,1fr));gap:5px;padding:10px 8px;margin-bottom:14px;border-radius:13px}
+ .report-activity-date{padding-right:5px}
+ .report-activity-item{padding-left:4px}
+ .report-activity-label{font-size:8px;letter-spacing:.45px}
+ .report-activity-date strong,.report-activity-time{font-size:clamp(10px,2.8vw,13px)}
+ .report-live-time{font-size:8px;white-space:normal;line-height:1.2}
+ .report-activity-state{font-size:8px}
+}
