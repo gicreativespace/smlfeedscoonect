@@ -9,10 +9,10 @@
   "theme_color": "#087D99",
   "icons": [
     {
-      "src": "./assets/sandhya-logo.svg",
+      "src": "./assets/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
