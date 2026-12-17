@@ -69,7 +69,14 @@
           </div>
           <button class="outline-btn" id="changeRoleBtn">Switch Section</button>
         </div>
-        <div class="power-today-status" hidden><span>Power Report</span><b id="powerReportStatus" class="power-status-badge is-pending">Not Submitted</b></div>
+        <div class="summary-strip power-dashboard-strip" id="powerDashboardCard" hidden>
+          <div class="summary-card power-dashboard-card">
+            <span class="summary-label">Today</span>
+            <strong id="powerTodayDate">—</strong>
+            <small>Current Time · <time id="powerTodayTime">—</time></small>
+            <div class="power-today-status"><span>Power Report</span><b id="powerReportStatus" class="power-status-badge is-pending">Not Submitted</b></div>
+          </div>
+        </div>
         <div class="home-report-panel panel"><div class="section-title"><div><h2>Day Report</h2><p class="muted small">Live daily summary · Approved production only</p></div></div><div id="homeDayReport"></div></div>
         <div id="workspaceSectionTitle" class="section-title" style="margin-top:24px"><div><h2>Workspace</h2><p class="muted small">Your available actions.</p></div></div>
         <div id="workspaceGrid" class="workspace-grid"></div>
