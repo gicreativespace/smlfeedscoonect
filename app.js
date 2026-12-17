@@ -175,11 +175,23 @@ function renderManagerApproval(root){
 }
 function latestReportUpdate(){
  const candidates=[];
- todayRows('sfc_stock_samples').forEach(x=>candidates.push({at:x.updatedAt||x.submittedAt,by:x.employee||'Godown',kind:'Stock'}));
- todayRows('sfc_sales_samples').forEach(x=>candidates.push({at:x.updatedAt||x.submittedAt,by:x.employee||'Sales',kind:'Sales'}));
- todayRows('sfc_production_samples').filter(x=>x.status==='approved').forEach(x=>candidates.push({at:x.managerApprovedAt||x.updatedAt||x.submittedAt,by:x.managerApprovedBy||'Manager',kind:'Approved Production'}));
+ todayRows('sfc_stock_samples').forEach(x=>candidates.push({at:x.updatedAt||x.submittedAt,by:x.employee||'Godown',kind:x.entryType||'Opening Entry'}));
+ todayRows('sfc_sales_samples').forEach(x=>candidates.push({at:x.updatedAt||x.submittedAt,by:x.employee||'Sales',kind:x.entryType||'Sale Entry'}));
+ todayRows('sfc_production_samples').forEach(x=>candidates.push({at:x.updatedAt||x.submittedAt,by:x.employee||'Shift Incharge',kind:x.entryType||'Production Entry',status:statusLabel(x.status||'submitted_to_general')}));
  const valid=candidates.filter(x=>x.at&&Number.isFinite(Date.parse(x.at))).sort((x,y)=>Date.parse(y.at)-Date.parse(x.at));
  return valid[0]||null;
+}
+function renderLastUpdated(root){
+ const info=latestReportUpdate();if(!info)return;
+ const box=document.createElement('div');box.className='last-updated-mini';
+ const top=document.createElement('div');top.className='last-updated-top';
+ const title=document.createElement('b');title.textContent='Last Updated';
+ const status=document.createElement('span');status.className='last-updated-status';status.textContent=info.status||'Submitted';
+ top.append(title,status);
+ const details=document.createElement('div');details.className='last-updated-details';
+ const who=document.createElement('span');who.textContent=(info.by||'Team member')+' · '+info.kind;
+ const when=document.createElement('time');when.dateTime=info.at;when.textContent=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(info.at));
+ details.append(who,when);box.append(top,details);root.append(box);
 }
 function updateDashboardSummary(){
  const info=latestReportUpdate(),status=document.getElementById('dashboardReportStatus'),time=document.getElementById('dashboardLastUpdated'),by=document.getElementById('dashboardLastUpdatedBy');
@@ -196,6 +208,7 @@ function renderUnifiedDailyTable(root,forceView=false){
  const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':(selectedPath[selectedPath.length-1]||'Management'),unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'',shift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'',employeeName=selectedPath.length>4?selectedPath[4]:'';
  const godown=!forceView&&role==='Godown',salesMode=!forceView&&role==='Sales',production=!forceView&&role==='Shift Incharge',editable=godown||salesMode||production;
  makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
+ if(forceView)renderLastUpdated(root);
  if(forceView&&['Godown','Sales','Shift Incharge','General Incharge','Manager'].includes(role)){const entry=document.createElement('button');entry.type='button';entry.className='entry-icon-btn';entry.innerHTML='<span aria-hidden="true">✎</span><b>Entry</b>';entry.setAttribute('aria-label','Open role-specific entry');entry.onclick=()=>{if(role==='General Incharge'){openDetail('Shift Report','Shift-wise reports and consolidated production');return;}if(role==='Manager'){openDetail('Production Approval','Review consolidated production and approval status');return;}if(role==='Management'||role==='Electrical'){return;}openDetail('Role Entry','Enter today’s permitted data');};root.append(entry);}
  makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
  const data=feedData[activeFeed],van=activeFeed==='Vannamei',salesRows=todayRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
@@ -224,11 +237,11 @@ function renderUnifiedDailyTable(root,forceView=false){
  form.onsubmit=e=>{
   e.preventDefault();if(!inputs.some(input=>input.value!=='')){feedback.textContent='Please enter at least one quantity.';return;}
   const employee=form.elements.employee.value.trim(),date=form.elements.entryDate.value,stamp=new Date().toISOString();
-  if(godown){const values={};data.items.forEach(item=>{values[item]=van?{u1:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u1Opening')?.value),u2:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u2Opening')?.value)}:{opening:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='opening')?.value)};});const old=todayRows('sfc_stock_samples').filter(x=>x.feed===activeFeed).slice(-1)[0],record={date,feed:activeFeed,employee,values,submittedAt:stamp,updatedAt:stamp};if(old)updateRecord('sfc_stock_samples',old.recordId,record);else saveRecord('sfc_stock_samples',record);}
-  else if(salesMode){data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);if(!input||input.value==='')return;const delta=num(input.value)-salesFor(item);if(Math.abs(delta)>0.000001)saveRecord('sfc_sales_samples',{date,feed:activeFeed,item,quantity:delta,employee,adjustment:true,submittedAt:stamp,updatedAt:stamp});});}
-  else{const values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);values[item]=input&&input.value!==''?num(input.value):null;});const record={date,feed:activeFeed,unit,shift,employee,values,status:'submitted_to_general',submittedAt:stamp,updatedAt:stamp};if(returned)updateRecord('sfc_production_samples',returned.recordId,record);else saveRecord('sfc_production_samples',record);}
+  if(godown){const values={};data.items.forEach(item=>{values[item]=van?{u1:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u1Opening')?.value),u2:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u2Opening')?.value)}:{opening:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='opening')?.value)};});const old=todayRows('sfc_stock_samples').filter(x=>x.feed===activeFeed).slice(-1)[0],record={date,feed:activeFeed,employee,entryType:'Opening Entry',values,submittedAt:stamp,updatedAt:stamp};if(old)updateRecord('sfc_stock_samples',old.recordId,record);else saveRecord('sfc_stock_samples',record);}
+  else if(salesMode){data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);if(!input||input.value==='')return;const delta=num(input.value)-salesFor(item);if(Math.abs(delta)>0.000001)saveRecord('sfc_sales_samples',{date,feed:activeFeed,item,quantity:delta,employee,entryType:'Sale Entry',adjustment:true,submittedAt:stamp,updatedAt:stamp});});}
+  else{const values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);values[item]=input&&input.value!==''?num(input.value):null;});const record={date,feed:activeFeed,unit,shift,employee,entryType:'Production Entry',values,status:'submitted_to_general',submittedAt:stamp,updatedAt:stamp};if(returned)updateRecord('sfc_production_samples',returned.recordId,record);else saveRecord('sfc_production_samples',record);}
   const message=godown?'Opening stock submitted.':salesMode?'Sales totals updated.':'Production submitted to General Incharge for review.';
-  root.innerHTML='';renderUnifiedDailyTable(root,false);updateDashboardSummary();const homeReport=document.getElementById('homeDayReport');if(homeReport){homeReport.innerHTML='';renderUnifiedDailyTable(homeReport,true);}const success=document.createElement('p');success.className='save-feedback';success.textContent=message;root.append(success);
+  showDashboard();updateDashboardSummary();
  };
  root.append(form);const note=document.createElement('p');note.className='report-footnote';note.textContent=godown?'Only Opening columns are editable.':salesMode?'Enter the updated daily sales totals; only Sales columns are editable.':'Only your assigned Unit and Shift production columns are editable. Manager approval is required before production appears in Day Report.';root.append(note);
 }
