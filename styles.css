@@ -1233,3 +1233,42 @@ main{padding-bottom:66px!important}
  }
  #roleScreen.showing-subrole #subRoleArea{padding:16px!important;border-radius:14px!important;}
 }
+
+
+/* v68: refined single-line brand header; preserve fixed header height */
+.topbar .brand{
+ display:flex!important;align-items:center!important;gap:14px!important;
+ min-width:0!important;flex:1 1 auto!important;overflow:hidden!important;
+}
+.topbar .brand-logo{
+ width:66px!important;height:66px!important;flex:0 0 66px!important;
+ object-fit:contain!important;border-radius:12px!important;
+}
+.topbar .brand>div{min-width:0!important;flex:1 1 auto!important;overflow:hidden!important}
+.topbar .brand-name{
+ display:block!important;white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:clip!important;font-size:clamp(16px,2vw,22px)!important;
+ line-height:1.15!important;font-weight:900!important;letter-spacing:-.45px!important;
+}
+.topbar .brand-sub{
+ display:block!important;white-space:nowrap!important;overflow:hidden!important;
+ font-size:clamp(11px,1.2vw,14px)!important;line-height:1.2!important;
+ letter-spacing:.65px!important;font-weight:800!important;color:#087D99!important;
+ margin-top:4px!important;
+}
+.topbar .install-btn{flex:0 0 auto!important;margin-left:12px!important}
+@media(max-width:720px){
+ .topbar{height:72px!important;padding:0 12px!important;width:calc(100% - 20px)!important}
+ .topbar .brand{gap:9px!important}
+ .topbar .brand-logo{width:52px!important;height:52px!important;flex-basis:52px!important}
+ .topbar .brand-name{font-size:clamp(13px,4.15vw,18px)!important;letter-spacing:-.35px!important}
+ .topbar .brand-sub{font-size:clamp(10px,2.9vw,12px)!important;letter-spacing:.35px!important;margin-top:3px!important}
+ .topbar .install-btn{margin-left:6px!important;padding:9px 10px!important;font-size:11px!important}
+}
+@media(max-width:360px){
+ .topbar{padding:0 9px!important}
+ .topbar .brand{gap:7px!important}
+ .topbar .brand-logo{width:46px!important;height:46px!important;flex-basis:46px!important}
+ .topbar .brand-name{font-size:13px!important;letter-spacing:-.45px!important}
+ .topbar .brand-sub{font-size:10px!important;letter-spacing:.1px!important}
+}
