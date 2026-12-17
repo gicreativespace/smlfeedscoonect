@@ -1209,3 +1209,27 @@ main{padding-bottom:66px!important}
  .entry-submit{padding:10px}
  .save-feedback.is-success{font-size:12px}
 }
+
+
+/* v47: keep section cards out of the Production role-selection view */
+#roleScreen.showing-subrole .role-panel{
+ display:block!important;overflow:visible!important;min-height:0!important;
+}
+#roleScreen.showing-subrole .panel-heading,
+#roleScreen.showing-subrole .section-role-group,
+#roleScreen.showing-subrole .role-grid{
+ display:none!important;
+}
+#roleScreen.showing-subrole #subRoleArea{
+ display:block!important;width:100%!important;min-width:0!important;
+ margin-top:0!important;grid-column:auto!important;
+}
+#roleScreen .role-card:focus,
+#roleScreen .role-card:active{transform:none!important;}
+@media(max-width:720px){
+ #roleScreen.showing-subrole .role-panel{
+  flex:1 1 auto!important;display:block!important;
+  overflow-y:auto!important;overflow-x:hidden!important;padding:16px!important;
+ }
+ #roleScreen.showing-subrole #subRoleArea{padding:16px!important;border-radius:14px!important;}
+}
