@@ -97,7 +97,6 @@ function getOpening(feed,item){
 }
 function getProduction(feed,item){
  const rows=todayRows('sfc_production_samples').filter(x=>x.feed===feed&&x.status==='approved'&&x.values[item]!=null);
- if(feed==='Monodon')return {u1:0,u2:0,u3:0,total:rows.reduce((s,x)=>s+num(x.values[item]),0)};
  const sums={u1:0,u2:0,u3:0};
  rows.forEach(x=>{const k=x.unit==='Unit 1'?'u1':x.unit==='Unit 2'?'u2':'u3';sums[k]+=num(x.values[item]);});
  return {...sums,total:sums.u1+sums.u2+sums.u3};
@@ -237,14 +236,14 @@ function updateDashboardSummary(){
  const stockRows=todayRows('sfc_stock_samples');
  const productionRows=todayRows('sfc_production_samples');
  const openingComplete=['Vannamei','Monodon'].every(feed=>stockRows.some(x=>x.feed===feed));
- const shiftKeys=new Set(productionRows.map(x=>(x.unit||'')+'|'+(x.shift||'')));
+ const unitKeys=new Set(productionRows.filter(x=>x.status==='approved').map(x=>x.unit||''));
  const prodStates=productionRows.map(x=>x.status||'submitted_to_general');
  let productionState='Pending';
  if(productionRows.length){
   if(prodStates.includes('returned_to_shift'))productionState='Returned';
   else if(prodStates.includes('pending_manager')||prodStates.includes('reviewed_by_general'))productionState='Approval Waiting';
   else if(prodStates.includes('submitted_to_general'))productionState='Review Waiting';
-  else if(shiftKeys.size===9&&prodStates.every(x=>x==='approved'))productionState='Completed';
+  else if(unitKeys.size===3&&prodStates.every(x=>x==='approved'))productionState='Completed';
   else productionState='In Progress';
  }
  const openingState=openingComplete?'Completed':'Pending';
@@ -276,44 +275,81 @@ function updateDashboardSummary(){
  }
 }
 function renderUnifiedDailyTable(root,forceView=false){
- const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':(selectedPath[selectedPath.length-1]||'Management'),unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'',shift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'',employeeName=selectedPath.length>4?selectedPath[4]:'';
- const godown=!forceView&&role==='Godown',salesMode=!forceView&&role==='Sales',production=!forceView&&role==='Shift Incharge',editable=godown||salesMode||production;
- makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
- if(forceView&&['Godown','Sales','Shift Incharge','General Incharge','Manager'].includes(role)){const entry=document.createElement('button');entry.type='button';entry.className='entry-icon-btn';entry.innerHTML='<span aria-hidden="true">✎</span><b>Entry</b>';entry.setAttribute('aria-label','Open role-specific entry');entry.onclick=()=>{if(role==='General Incharge'){openDetail('Shift Report','Shift-wise reports and consolidated production');return;}if(role==='Manager'){openDetail('Production Approval','Review consolidated production and approval status');return;}if(role==='Management'||role==='Electrical'){return;}openDetail('Role Entry','Enter today’s permitted data');};root.append(entry);}
+ const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':(selectedPath[selectedPath.length-1]||'Management');
+ const unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'';
+ const employeeName=selectedPath.length>4?selectedPath[4]:'';
+ const godown=!forceView&&role==='Godown',salesMode=!forceView&&role==='Sales';
+ const shiftProduction=!forceView&&role==='Shift Incharge';
+ const generalProduction=!forceView&&role==='General Incharge';
+ const production=shiftProduction||generalProduction;
+ const editable=godown||salesMode||production;
+ makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Approved Production − Sale = Closing');
+ if(forceView&&['Godown','Sales','Shift Incharge','General Incharge','Manager'].includes(role)){
+  const entry=document.createElement('button');entry.type='button';entry.className='entry-icon-btn';entry.innerHTML='<span aria-hidden="true">✎</span><b>Entry</b>';
+  entry.setAttribute('aria-label','Open role-specific entry');
+  entry.onclick=()=>{if(role==='Manager'){openDetail('Production Approval','Review production submitted by General Incharge');return;}openDetail('Role Entry','Update only the fields permitted for your role');};
+  root.append(entry);
+ }
  makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
- const data=feedData[activeFeed],van=activeFeed==='Vannamei',salesRows=todayRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
+ const data=feedData[activeFeed],van=activeFeed==='Vannamei';
+ const salesRows=todayRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
  const salesFor=item=>salesRows.filter(x=>x.item===item).reduce((sum,x)=>sum+num(x.quantity),0);
  const inputs=[],wrap=document.createElement('div');wrap.className='feed-table-wrap';
  const table=document.createElement('table');table.className='feed-table';
- const heads=van?['Item','U1 Opening (MT)','U2 Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)']:['Item','Opening (MT)','Production (MT)','Sale (MT)','Closing (MT)'];
+ const heads=van?['Item','U1 Opening (MT)','U2 Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)']:['Item','Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)'];
  const thead=document.createElement('thead'),hr=document.createElement('tr');heads.forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.append(th);});thead.append(hr);table.append(thead);
  const body=document.createElement('tbody');
- const returned=production?todayRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===unit&&x.shift===shift&&x.status==='returned_to_shift').slice(-1)[0]:null;
- const cell=(tr,value,canEdit,item,key)=>{const td=document.createElement('td');if(canEdit){const input=document.createElement('input');input.type='number';input.min='0';input.step='0.001';input.inputMode='decimal';input.className='qty-input';input.dataset.item=item;input.dataset.key=key;input.value=value!==''&&value!=null?String(value):'';input.placeholder='0.000';inputs.push(input);td.append(input);}else td.textContent=num(value).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(td);};
+ const latestProd=(u,item)=>todayRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===u&&x.values?.[item]!=null&&x.status!=='returned_to_shift').slice(-1)[0];
+ const cell=(tr,value,canEdit,item,key)=>{
+  const td=document.createElement('td');
+  if(canEdit){const input=document.createElement('input');input.type='number';input.min='0';input.step='0.001';input.inputMode='decimal';input.className='qty-input';input.dataset.item=item;input.dataset.key=key;input.value=value!==''&&value!=null?String(value):'';input.placeholder='0.000';inputs.push(input);td.append(input);}
+  else td.textContent=num(value).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});
+  tr.append(td);
+ };
  data.items.forEach(item=>{
-  const opening=getOpening(activeFeed,item),productionData=getProduction(activeFeed,item),sale=salesFor(item),tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;tr.append(th);
-  if(van){cell(tr,opening.u1,godown,item,'u1Opening');cell(tr,opening.u2,godown,item,'u2Opening');cell(tr,production&&unit==='Unit 1'?(returned?.values?.[item]??''):productionData.u1,production&&unit==='Unit 1',item,'u1Production');cell(tr,production&&unit==='Unit 2'?(returned?.values?.[item]??''):productionData.u2,production&&unit==='Unit 2',item,'u2Production');cell(tr,production&&unit==='Unit 3'?(returned?.values?.[item]??''):productionData.u3,production&&unit==='Unit 3',item,'u3Production');}
-  else{cell(tr,opening.total,godown,item,'opening');cell(tr,production?(returned?.values?.[item]??''):productionData.total,production,item,'production');}
-  cell(tr,sale,salesMode,item,'sale');const closing=document.createElement('td');closing.className='closing-value';closing.textContent=(opening.total+productionData.total-sale).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(closing);body.append(tr);
+  const opening=getOpening(activeFeed,item),p=getProduction(activeFeed,item),sale=salesFor(item),tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;tr.append(th);
+  if(van){cell(tr,opening.u1,godown,item,'u1Opening');cell(tr,opening.u2,godown,item,'u2Opening');}
+  else cell(tr,opening.total,godown,item,'opening');
+  ['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{
+   const k='u'+(i+1),allowed=generalProduction||(shiftProduction&&unit===u);
+   let value=p[k];
+   if(production){const pending=latestProd(u,item);if(pending)value=pending.values[item];}
+   cell(tr,value,allowed,item,k+'Production');
+  });
+  cell(tr,sale,salesMode,item,'sale');
+  const closing=document.createElement('td');closing.className='closing-value';closing.textContent=(opening.total+p.total-sale).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(closing);body.append(tr);
  });
  table.append(body);wrap.append(table);
- if(!editable){root.append(wrap);if(forceView)renderLastUpdated(root);const note=document.createElement('p');note.className='report-footnote';note.textContent='View only · Production appears after Manager approval. All quantities are in MT.';root.append(note);return;}
+ if(!editable){root.append(wrap);if(forceView)renderLastUpdated(root);const note=document.createElement('p');note.className='report-footnote';note.textContent='View only · Production is included in stock closing only after Manager approval. All quantities are in MT.';root.append(note);return;}
  const form=document.createElement('form');form.className='entry-submit';
  form.innerHTML='<div class="entry-form-heading"><b>Entry Details</b><span>Only your permitted fields are editable</span></div><div class="field-grid"><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Entry Date</label><input name="entryDate" type="date" required></div></div>';
  form.elements.entryDate.value=dayKey;form.elements.entryDate.readOnly=true;form.append(wrap);if(employeeName)form.elements.employee.value=employeeName;
- const submit=document.createElement('button');submit.className='primary-btn';submit.type='submit';submit.textContent=godown?'Submit Opening Stock →':salesMode?'Submit Sales →':'Submit Production to General →';
+ const submit=document.createElement('button');submit.className='primary-btn';submit.type='submit';
+ submit.textContent=godown?'Submit Opening Stock →':salesMode?'Submit Sales →':generalProduction?'Review & Send Production to Manager →':'Submit Production to General →';
  const feedback=document.createElement('p');feedback.className='save-feedback';feedback.setAttribute('aria-live','polite');form.append(submit,feedback);
- if(returned){form.elements.employee.value=returned.employee||'';inputs.forEach(input=>{const value=returned.values?.[input.dataset.item];if(value!=null)input.value=value;});}
  form.onsubmit=e=>{
   e.preventDefault();if(!inputs.some(input=>input.value!=='')){feedback.textContent='Please enter at least one quantity.';return;}
   const employee=form.elements.employee.value.trim(),date=form.elements.entryDate.value,stamp=new Date().toISOString();
-  if(godown){const values={};data.items.forEach(item=>{values[item]=van?{u1:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u1Opening')?.value),u2:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u2Opening')?.value)}:{opening:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='opening')?.value)};});const old=todayRows('sfc_stock_samples').filter(x=>x.feed===activeFeed).slice(-1)[0],record={date,feed:activeFeed,employee,entryType:'Opening Entry',values,submittedAt:stamp,updatedAt:stamp};if(old)updateRecord('sfc_stock_samples',old.recordId,record);else saveRecord('sfc_stock_samples',record);}
-  else if(salesMode){data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);if(!input||input.value==='')return;const delta=num(input.value)-salesFor(item);if(Math.abs(delta)>0.000001)saveRecord('sfc_sales_samples',{date,feed:activeFeed,item,quantity:delta,employee,entryType:'Sale Entry',adjustment:true,submittedAt:stamp,updatedAt:stamp});});}
-  else{const values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);values[item]=input&&input.value!==''?num(input.value):null;});const record={date,feed:activeFeed,unit,shift,employee,entryType:'Production Entry',values,status:'submitted_to_general',submittedAt:stamp,updatedAt:stamp};if(returned)updateRecord('sfc_production_samples',returned.recordId,record);else saveRecord('sfc_production_samples',record);}
-  const message=godown?'Opening stock submitted.':salesMode?'Sales totals updated.':'Production submitted to General Incharge for review.';
+  if(godown){
+   const values={};data.items.forEach(item=>{values[item]=van?{u1:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u1Opening')?.value),u2:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u2Opening')?.value)}:{opening:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='opening')?.value)};});
+   const old=todayRows('sfc_stock_samples').filter(x=>x.feed===activeFeed).slice(-1)[0],record={date,feed:activeFeed,employee,entryType:'Opening Entry',values,submittedAt:stamp,updatedAt:stamp};if(old)updateRecord('sfc_stock_samples',old.recordId,record);else saveRecord('sfc_stock_samples',record);
+  }else if(salesMode){
+   data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);if(!input||input.value==='')return;const delta=num(input.value)-salesFor(item);if(Math.abs(delta)>0.000001)saveRecord('sfc_sales_samples',{date,feed:activeFeed,item,quantity:delta,employee,entryType:'Sale Entry',adjustment:true,submittedAt:stamp,updatedAt:stamp});});
+  }else if(shiftProduction){
+   const values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===({ 'Unit 1':'u1','Unit 2':'u2','Unit 3':'u3'}[unit]+'Production'));values[item]=input&&input.value!==''?num(input.value):null;});
+   saveRecord('sfc_production_samples',{date,feed:activeFeed,unit,employee,entryType:'Production Entry',values,status:'submitted_to_general',submittedAt:stamp,updatedAt:stamp});
+  }else if(generalProduction){
+   ['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{
+    const key='u'+(i+1)+'Production',values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===key);values[item]=input&&input.value!==''?num(input.value):null;});
+    if(Object.values(values).some(v=>v!==null))saveRecord('sfc_production_samples',{date,feed:activeFeed,unit:u,employee,entryType:'Production Entry',values,status:'pending_manager',reviewedByGeneral:true,submittedAt:stamp,updatedAt:stamp,sentToManagerAt:stamp});
+   });
+  }
   showDashboard();updateDashboardSummary();
  };
- root.append(form);const note=document.createElement('p');note.className='report-footnote';note.textContent=godown?'Only Opening columns are editable.':salesMode?'Enter the updated daily sales totals; only Sales columns are editable.':'Only your assigned Unit and Shift production columns are editable. Manager approval is required before production appears in Day Report.';root.append(note);
+ root.append(form);
+ const note=document.createElement('p');note.className='report-footnote';
+ note.textContent=godown?'Only Opening Stock columns are editable.':salesMode?'Only Sales quantities are editable.':shiftProduction?'Only your assigned Unit Production column is editable. Submitted entries await General Incharge review.': 'All three Unit Production columns are editable. Your submitted production goes to Manager approval; it enters official stock closing only after approval.';
+ root.append(note);
 }
 function renderDailyReport(root){renderUnifiedDailyTable(root,true);}
 function renderProductionEntry(root,title){
