@@ -148,7 +148,8 @@ function openDetail(title,desc){
  dashboardScreen.hidden=true;detailScreen.hidden=false;
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
- if(['Production Entry','My Shift Report','Production Reports'].includes(title)){renderProductionEntry(content,title);return;}
+ if(['Production Entry','My Shift Report'].includes(title)){renderProductionEntry(content,title);return;}
+ if(title==='Production Reports'){renderDailyReport(content);return;}
  if(title==='Stock Entry'){renderStockEntry(content);return;}
  if(title==='Sales Entry'){renderSalesEntry(content);return;}
  if(['Daily Report','Final Daily Report'].includes(title)){renderDailyReport(content);return;}
