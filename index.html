@@ -34,18 +34,26 @@
         <div class="panel role-panel">
           <div class="panel-heading">
             <div>
-              <h2>Select Role</h2>
-              <p class="muted small">Development preview · Login will be connected later</p>
+              <h2>Select Section</h2>
+              <p class="muted small">Choose the department you want to enter.</p>
             </div>
-            <span class="dev-pill">DEVELOPMENT MODE</span>
+            <span class="dev-pill">SANDHYA MARINES LTD</span>
           </div>
-          <div class="role-grid" id="roleGrid">
-            <button class="role-card" data-role="Management"><span class="role-icon">⌂</span><b>Management</b><small>Final reports & overview</small></button>
-            <button class="role-card" data-role="Manager"><span class="role-icon">▦</span><b>Manager</b><small>Review & approval</small></button>
-            <button class="role-card incharges-role-card" data-role="Incharges"><span class="role-icon">◫</span><b>Incharges</b><small>General / Shift Incharge</small></button>
-            <button class="role-card" data-role="Electrical"><span class="role-icon">ϟ</span><b>Electrical</b><small>Power report entry</small></button>
-            <button class="role-card" data-role="Godown"><span class="role-icon">▤</span><b>Godown</b><small>Opening stock entry</small></button>
-            <button class="role-card" data-role="Sales"><span class="role-icon">₹</span><b>Sales</b><small>Sales transactions</small></button>
+          <div class="section-role-group leadership-group">
+            <div class="section-group-heading"><span>LEADERSHIP</span><small>Reports & approvals</small></div>
+            <div class="role-grid leadership-grid">
+              <button class="role-card" data-role="Management"><span class="role-icon">⌂</span><b>Management</b><small>Final reports & overview</small></button>
+              <button class="role-card" data-role="Manager"><span class="role-icon">▦</span><b>Manager</b><small>Review & approval</small></button>
+            </div>
+          </div>
+          <div class="section-role-group operations-group">
+            <div class="section-group-heading"><span>OPERATIONS</span><small>Daily department activities</small></div>
+            <div class="role-grid" id="roleGrid">
+              <button class="role-card production-section-card" data-role="Production"><span class="role-icon">⚙</span><b>Production</b><small>General / Shift Incharge</small></button>
+              <button class="role-card" data-role="Godown"><span class="role-icon">▤</span><b>Godown</b><small>Opening stock entry</small></button>
+              <button class="role-card" data-role="Sales"><span class="role-icon">₹</span><b>Sales</b><small>Sales transactions</small></button>
+              <button class="role-card" data-role="Electrical"><span class="role-icon">ϟ</span><b>Electrical</b><small>Power report entry</small></button>
+            </div>
           </div>
           <div id="subRoleArea" class="subrole-area" hidden></div>
         </div>
@@ -58,7 +66,7 @@
             <h1 id="dashboardTitle">Dashboard</h1>
             <p class="muted" id="rolePath"></p>
           </div>
-          <button class="outline-btn" id="changeRoleBtn">Change Role</button>
+          <button class="outline-btn" id="changeRoleBtn">Switch Section</button>
         </div>
         <div class="summary-strip">
           <div class="summary-card"><span class="summary-label">Today</span><strong id="todayDate">—</strong><small>Daily operations</small></div>
