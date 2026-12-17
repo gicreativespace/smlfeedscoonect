@@ -66,6 +66,17 @@ function chooseRole(role){
 }function finishRole(){localStorage.setItem('sfc_last_role',JSON.stringify(selectedPath));showDashboard();}
 document.querySelectorAll('.role-card').forEach(btn=>btn.addEventListener('click',()=>chooseRole(btn.dataset.role)));
 document.getElementById('changeRoleBtn').onclick=showRole;
+const entryStatusToggle=document.getElementById('dashboardEntryStatusToggle');
+if(entryStatusToggle){
+ entryStatusToggle.addEventListener('click',()=>{
+  const details=document.getElementById('dashboardEntryStatusDetails');
+  const expanded=entryStatusToggle.getAttribute('aria-expanded')==='true';
+  entryStatusToggle.setAttribute('aria-expanded',String(!expanded));
+  details.hidden=expanded;
+  entryStatusToggle.classList.toggle('is-expanded',!expanded);
+ });
+}
+
 document.getElementById('backBtn').onclick=showDashboard;
 function makeHead(root,kicker,title,subtitle){
  const head=document.createElement('div');head.className='feed-report-head';
@@ -219,39 +230,39 @@ function renderLastUpdated(root){
  wrap.append(grid);root.append(wrap);
 }
 function updateDashboardSummary(){
- const list=document.getElementById('dashboardEntryStatusList');
+ const detail=document.getElementById('dashboardEntryStatusDetails');
+ const overall=document.getElementById('dashboardEntryStatusOverall');
  const salesStatus=document.getElementById('dashboardSalesStatus');
  const salesUpdatedBy=document.getElementById('dashboardSalesUpdatedBy');
  const stockRows=todayRows('sfc_stock_samples');
  const productionRows=todayRows('sfc_production_samples');
- if(list){
-  list.innerHTML='';
+ const openingComplete=['Vannamei','Monodon'].every(feed=>stockRows.some(x=>x.feed===feed));
+ const shiftKeys=new Set(productionRows.map(x=>(x.unit||'')+'|'+(x.shift||'')));
+ const prodStates=productionRows.map(x=>x.status||'submitted_to_general');
+ let productionState='Pending';
+ if(productionRows.length){
+  if(prodStates.includes('returned_to_shift'))productionState='Returned';
+  else if(prodStates.includes('pending_manager')||prodStates.includes('reviewed_by_general'))productionState='Approval Waiting';
+  else if(prodStates.includes('submitted_to_general'))productionState='Review Waiting';
+  else if(shiftKeys.size===9&&prodStates.every(x=>x==='approved'))productionState='Completed';
+  else productionState='In Progress';
+ }
+ const openingState=openingComplete?'Completed':'Pending';
+ if(detail){
+  detail.innerHTML='';
   const addStatus=(label,state)=>{
    const row=document.createElement('div');row.className='entry-status-row';
    const name=document.createElement('span');name.textContent=label;
    const badge=document.createElement('b');badge.className='entry-status-badge '+(state==='Completed'?'is-complete':state==='Pending'?'is-pending':state==='Returned'?'is-returned':'is-waiting');badge.textContent=state;
-   row.append(name,badge);list.append(row);
+   row.append(name,badge);detail.append(row);
   };
-  ['Vannamei','Monodon'].forEach(feed=>{
-   const exists=stockRows.some(x=>x.feed===feed);
-   addStatus('Godown · '+feed,exists?'Completed':'Pending');
-  });
-  ['Unit 1','Unit 2','Unit 3'].forEach(unit=>{
-   ['Shift 1','Shift 2','Shift 3'].forEach(shift=>{
-    const reports=productionRows.filter(x=>x.unit===unit&&x.shift===shift);
-    let state='Pending';
-    if(reports.length){
-     const states=reports.map(x=>x.status||'submitted_to_general');
-     if(states.includes('returned_to_shift'))state='Returned';
-     else if(states.includes('pending_manager'))state='Approval Waiting';
-     else if(states.includes('submitted_to_general'))state='Review Waiting';
-     else if(states.every(x=>x==='approved'))state='Completed';
-     else if(states.includes('reviewed_by_general'))state='Approval Waiting';
-     else state='In Progress';
-    }
-    addStatus(unit+' · '+shift,state);
-   });
-  });
+  addStatus('Today Opening · Godown',openingState);
+  addStatus('Today Production',productionState);
+ }
+ if(overall){
+  const complete=openingComplete&&productionState==='Completed';
+  overall.textContent=complete?'All Completed':(!stockRows.length&&!productionRows.length?'Awaiting Entries':'Updates Pending');
+  overall.className='entry-status-overall '+(complete?'is-complete':(!stockRows.length&&!productionRows.length?'is-pending':'is-waiting'));
  }
  const salesRows=todayRows('sfc_sales_samples');
  const latest=salesRows.slice().sort((a,b)=>(Date.parse(b.updatedAt||b.submittedAt)||0)-(Date.parse(a.updatedAt||a.submittedAt)||0))[0];
