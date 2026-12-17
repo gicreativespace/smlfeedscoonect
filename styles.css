@@ -774,3 +774,76 @@ main{padding-bottom:66px!important}
  #roleScreen .section-role-group{margin-top:8px!important}
  #roleScreen .role-card{min-height:84px!important}
 }
+
+
+/* Mobile opening screen: viewport-locked layout, large responsive cards, footer at bottom */
+@media(max-width:720px){
+ html,body{height:100%!important;min-height:100%!important}
+ body:has(#roleScreen:not([hidden])){overflow:hidden!important}
+ body:has(#roleScreen:not([hidden])) .app-shell{
+   height:100vh!important;height:100dvh!important;min-height:0!important;
+   display:flex!important;flex-direction:column!important;overflow:hidden!important;
+ }
+ body:has(#roleScreen:not([hidden])) .app-shell>main{
+   flex:1 1 0!important;min-height:0!important;overflow:hidden!important;
+   display:flex!important;flex-direction:column!important;padding:5px 0 4px!important;
+ }
+ #roleScreen.screen{
+   flex:1 1 0!important;min-height:0!important;height:100%!important;
+   display:flex!important;flex-direction:column!important;
+   padding:3px 0 4px!important;overflow:hidden!important;
+ }
+ #roleScreen .welcome{flex:0 0 auto!important;margin:0 0 7px!important}
+ #roleScreen .welcome .eyebrow{font-size:9px!important;margin:0 0 3px!important}
+ #roleScreen .welcome h1{font-size:clamp(20px,5.4vw,26px)!important;line-height:1.12!important;margin:0 0 3px!important}
+ #roleScreen .welcome>p:last-child{font-size:10px!important;line-height:1.2!important}
+ #roleScreen .role-panel{
+   flex:1 1 0!important;min-height:0!important;overflow:hidden!important;
+   display:flex!important;flex-direction:column!important;
+   padding:10px!important;gap:0!important;border-radius:15px!important;
+ }
+ #roleScreen .panel-heading{flex:0 0 auto!important;margin:0 0 5px!important;align-items:center!important}
+ #roleScreen .panel-heading h2{font-size:15px!important}
+ #roleScreen .panel-heading .small{font-size:9px!important}
+ #roleScreen .dev-pill{font-size:8px!important;padding:5px 7px!important}
+ #roleScreen .section-role-group{
+   flex:0 0 auto!important;display:flex!important;flex-direction:column!important;
+   min-height:0!important;margin:0 0 7px!important;
+ }
+ #roleScreen .section-group-heading{flex:0 0 auto!important;margin:0 0 5px!important}
+ #roleScreen .section-group-heading>span{font-size:8px!important;letter-spacing:1.2px!important}
+ #roleScreen .section-group-heading small{font-size:8px!important}
+ #roleScreen .leadership-grid,#roleScreen #roleGrid{
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   gap:7px!important;min-height:0!important;
+ }
+ #roleScreen .role-card{
+   min-width:0!important;width:100%!important;
+   height:clamp(76px,calc((100dvh - 430px)/2),112px)!important;
+   min-height:76px!important;max-height:112px!important;
+   padding:9px 10px!important;gap:5px!important;border-radius:12px!important;
+   justify-content:center!important;
+ }
+ #roleScreen .role-icon{width:29px!important;height:29px!important;font-size:17px!important;border-radius:9px!important}
+ #roleScreen .role-card b{font-size:12px!important;line-height:1.15!important}
+ #roleScreen .role-card small{font-size:9px!important;line-height:1.15!important}
+ #roleScreen #subRoleArea{flex:0 0 auto!important}
+ .app-shell>.app-footer{
+   flex:0 0 42px!important;height:42px!important;min-height:42px!important;
+   margin:0 15px!important;padding:4px 8px!important;
+   display:flex!important;justify-content:center!important;align-items:center!important;
+   text-align:center!important;
+ }
+}
+@media(max-width:720px) and (max-height:680px){
+ #roleScreen .welcome{margin-bottom:4px!important}
+ #roleScreen .welcome h1{font-size:20px!important}
+ #roleScreen .role-panel{padding:7px!important}
+ #roleScreen .panel-heading{margin-bottom:3px!important}
+ #roleScreen .section-role-group{margin-bottom:4px!important}
+ #roleScreen .section-group-heading{margin-bottom:3px!important}
+ #roleScreen .leadership-grid,#roleScreen #roleGrid{gap:5px!important}
+ #roleScreen .role-card{height:clamp(68px,calc((100dvh - 390px)/2),96px)!important;min-height:68px!important;padding:7px!important}
+ #roleScreen .role-icon{width:25px!important;height:25px!important}
+ .app-shell>.app-footer{flex-basis:38px!important;height:38px!important;min-height:38px!important}
+}
