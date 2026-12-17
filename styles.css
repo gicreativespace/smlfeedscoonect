@@ -42,3 +42,5 @@
 .transaction-list h3{margin:0 0 10px;font-size:15px}
 .transaction-row{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #EAF2F4;font-size:12px;color:#58747D}
 .transaction-row:last-child{border-bottom:0}.transaction-row b{color:var(--teal);white-space:nowrap}
+
+.secondary-btn{border:1px solid #CFE5E9;background:#fff;color:#087D99;border-radius:9px;padding:8px 11px;font:700 12px "Nunito Sans",Arial,sans-serif;cursor:pointer;white-space:nowrap}.secondary-btn:hover{border-color:#20B6D2;background:#F0FAFC}.primary-btn:disabled{opacity:.45;cursor:not-allowed}.transaction-row{align-items:center;flex-wrap:wrap}
