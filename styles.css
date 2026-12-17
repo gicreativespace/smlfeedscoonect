@@ -174,3 +174,47 @@
  .subrole-area{padding:16px}
 }
 @media(max-width:390px){.leadership-grid{grid-template-columns:1fr}.leadership-grid .role-card{min-height:105px}}
+
+
+/* Premium Electrical daily and monthly power report */
+.power-entry-form{display:flex;flex-direction:column;gap:15px}
+.power-entry-date,.power-entry-footer{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end;padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#F2FAFB,#fff)}
+.power-entry-hint{grid-column:1/-1;margin:0;color:var(--muted);font-size:11px}
+.power-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.power-field label{font-size:12px;font-weight:900;color:#315A65}
+.power-field input{width:100%;min-width:0;border:1px solid #D3E7EB;border-radius:11px;padding:12px;background:#fff;color:var(--ink);font:700 14px 'Nunito Sans',Arial,sans-serif}
+.power-field input:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px #20B6D21A}
+.power-field input.power-calculated{background:#EAF7F9;color:var(--teal);font-weight:900}
+.power-field small{font-size:10px;color:#80969D}
+.power-entry-section,.power-view-section,.power-month-panel,.power-daily-list{margin:0 0 16px;padding:17px;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:0 7px 20px rgba(8,91,112,.045)}
+.power-section-heading,.power-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.power-section-heading h3,.power-view-section h3,.power-list-heading h3{margin:0;color:#15596A;font-size:15px}
+.power-section-heading p,.power-view-subtitle{margin:4px 0 0;color:var(--muted);font-size:11px}
+.power-section-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#E6F6F7;color:var(--teal);font-weight:900}
+.power-fields-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.power-entry-footer .primary-btn{width:100%;min-height:44px}
+.power-list-heading{margin-bottom:12px}.power-list-heading span{color:var(--muted);font-size:11px;font-weight:800}
+.power-month-select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:700 13px 'Nunito Sans',Arial,sans-serif}
+.power-month-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 0}
+.power-month-stat{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #DDECEF;border-radius:13px;background:linear-gradient(145deg,#F2FAFB,#fff);min-width:0}
+.power-month-stat span{color:#68828A;font-size:10px;font-weight:800}
+.power-month-stat b{color:#15596A;font-size:18px;overflow-wrap:anywhere}
+.power-month-stat small{color:#8A9FA5;font-size:9px}
+.power-day-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.power-day-table{width:100%;min-width:760px;border-collapse:collapse;font-size:11px}
+.power-day-table th,.power-day-table td{padding:11px 9px;border-bottom:1px solid #EAF2F4;text-align:left;white-space:nowrap}
+.power-day-table th{background:#EFF8FA;color:#41636D;font-weight:900}
+.power-day-table td{color:#45636C}
+.power-day-table tr:last-child td{border-bottom:0}
+.power-day-table td:last-child{text-align:center}
+.power-day-card{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;border:1px solid #E0EDF0;border-radius:13px;background:#fff;text-align:left;cursor:pointer;margin-top:9px}
+.power-day-card:hover{border-color:var(--cyan);background:#F7FCFD}
+.power-day-copy{display:flex;flex-direction:column;gap:4px}.power-day-copy b{color:#15596A;font-size:13px}.power-day-copy small{color:var(--muted);font-size:10px}
+.power-day-open{color:var(--teal);font-size:11px;font-weight:900;white-space:nowrap}
+.power-view-section{box-shadow:none;background:#FBFEFE}
+.power-view-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.power-view-item{display:flex;flex-direction:column;gap:6px;padding:11px;border:1px solid #E2EEF0;border-radius:11px;background:#fff;min-width:0}
+.power-view-item span{color:#718991;font-size:10px}.power-view-item b{color:#15596A;font-size:14px;overflow-wrap:anywhere}
+.power-back-btn{margin-bottom:14px}
+@media(max-width:720px){.power-fields-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.power-month-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.power-view-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.power-entry-date,.power-entry-footer{grid-template-columns:1fr}.power-entry-footer .primary-btn{min-height:48px}}
+@media(max-width:390px){.power-fields-grid{grid-template-columns:1fr}.power-view-grid{grid-template-columns:1fr}.power-entry-section,.power-view-section,.power-month-panel,.power-daily-list{padding:13px}}
