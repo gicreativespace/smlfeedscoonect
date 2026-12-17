@@ -418,11 +418,13 @@ function renderUnifiedDailyTable(root,forceView=false){
    });
    window.sfcProductionAssignment=null;
   }
-  feedback.textContent='Production report updated successfully.';
-  submit.textContent='Updated ✓';
-  inputs.forEach(input=>input.value='');
+  feedback.textContent='✓ Production report submitted successfully. Day Report has been updated.';
+  feedback.classList.add('is-success');
+  feedback.setAttribute('role','status');
+  submit.textContent='Update Production Again →';
   updateDashboardSummary();
-  setTimeout(()=>showDashboard(),650);
+  let backButton=form.querySelector('.production-back-dashboard');
+  if(!backButton){backButton=document.createElement('button');backButton.type='button';backButton.className='secondary-btn production-back-dashboard';backButton.textContent='← Back to Day Report';backButton.onclick=showDashboard;form.append(backButton);}
  };
  root.append(form);
  const note=document.createElement('p');note.className='report-footnote';
