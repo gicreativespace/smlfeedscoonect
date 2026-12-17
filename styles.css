@@ -984,3 +984,6 @@ main{padding-bottom:66px!important}
  .report-live-time{font-size:8px;white-space:normal;line-height:1.2}
  .report-activity-state{font-size:8px}
 }
+
+/* Keep the Power Report date/time card visible only for Electrical login. */
+#powerDashboardCard[hidden]{display:none!important}
