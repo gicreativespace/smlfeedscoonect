@@ -686,101 +686,138 @@ function downloadPowerMonthExcel(month,records){
  const htmlDoc='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif}table{border-collapse:collapse;font-size:10pt}th,td{border:1px solid #6d8790;padding:7px 9px;text-align:center;white-space:nowrap}th{background:#087D99;color:#fff;font-weight:bold}.report-title{background:#DDF3F6;color:#15596A;font-size:16pt;font-weight:bold;text-align:center}.profile-label{background:#EAF7F9;font-weight:bold;text-align:left}.date-col{background:#F0FAFC;font-weight:bold}</style></head><body><table><tr><th class="report-title" colspan="22">'+monthName+' POWER REPORT</th></tr>'+profileRows.map(([label,value])=>'<tr><td class="profile-label" colspan="4">'+esc(label)+'</td><td colspan="18">'+esc(value)+'</td></tr>').join('')+'<tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+data.map(row=>'<tr>'+row.map((v,i)=>'<td'+(i===0?' class="date-col"':'')+'>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
  const blob=new Blob(['\ufeff',htmlDoc],{type:'application/vnd.ms-excel;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=monthName.toLowerCase().replace(/ /g,'-')+'-power-report.xls';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
+function renderPowerMonthDetail(root,month,records){
+ const list=records.filter(r=>monthKey(r.date)===month).sort((a,b)=>a.date.localeCompare(b.date));
+ const monthName=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(month+'-01T00:00:00'));
+ makeHead(root,'MONTHLY POWER REPORT','Detailed Month View · '+monthName,list.length+' daily report(s) · Complete cumulative breakdown.',false);
+ const profileRecord=list[list.length-1]||records[0]||null;
+ renderPowerProfileSummary(root,profileRecord?powerProfileForRecord(profileRecord):readPowerProfile());
+ if(!list.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No daily reports submitted for this month.';root.append(empty);return;}
+ const sum=k=>list.reduce((n,r)=>n+Number(r[k]||0),0);
+ const latest=list[list.length-1];
+ const run750=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg750Run),0));
+ const run180=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg180Run),0));
+ const solarLimitTotal=list.reduce((n,r)=>n+Number(r.powerProfileSnapshot?.maxSolarGenerationUnits||r.maxSolarGenerationUnits||4000),0);
+ const cumulativeSolarPercent=solarLimitTotal?Number(latest.tillGeneration||0)/solarLimitTotal*100:0;
+ const section=(headingText,subtitle,items)=>{
+  const panel=document.createElement('section');panel.className='power-view-section power-month-section';
+  const h=document.createElement('h3');h.textContent=headingText;const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=subtitle;panel.append(h,p);
+  const grid=document.createElement('div');grid.className='power-view-grid power-month-metrics';
+  items.forEach(([label,value,unit=''])=>{const item=document.createElement('div');item.className='power-view-item power-month-metric';const name=document.createElement('span');name.textContent=label;const val=document.createElement('b');val.textContent=(typeof value==='number'?powerFmt(value,2):value)+(unit?' '+unit:'');item.append(name,val);grid.append(item);});
+  panel.append(grid);root.append(panel);
+ };
+ section('01 · APEPDCL','Monthly cumulative grid power',[
+  ['Till Date Units Consumption',Number(latest.tillUnits||0),'Units'],
+  ['Highest MD Recorded',Math.max(...list.map(r=>Number(r.mdRecorded||0))),'KVA'],
+  ['Power Cut Duration',minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.powerCutTime),0)),'HH:MM']
+ ]);
+ const breaches=list.filter(r=>Number(r.mdRecorded||0)>Number(r.powerProfileSnapshot?.maxMD||r.maxMD||2350));
+ if(breaches.length){const warning=document.createElement('p');warning.className='power-md-warning';warning.textContent='⚠ '+breaches.length+' daily report(s) exceeded Maximum MD.';root.append(warning);}
+ section('02 · SOLAR','Monthly cumulative solar generation',[
+  ['Till Date Generation',Number(latest.tillGeneration||0),'Units'],['Cumulative Generation',cumulativeSolarPercent,'%']
+ ]);
+ section('03 · 750 KVA DG','Monthly generator totals',[
+  ['Run Time',run750,'HH:MM'],['DG Units',sum('dg750Units'),'Units'],['Diesel Consumption',sum('dg750Diesel'),'L']
+ ]);
+ section('04 · 180 KVA DG','Monthly generator totals',[
+  ['Run Time',run180,'HH:MM'],['DG Units',sum('dg180Units'),'Units'],['Diesel Consumption',sum('dg180Diesel'),'L']
+ ]);
+ section('05 · TOTAL DG SUMMARY','Combined monthly generator totals',[
+  ['Total DG Units',sum('totalDgUnits'),'Units'],['Total Diesel Consumption',sum('dayDiesel'),'L']
+ ]);
+ const daily=document.createElement('section');daily.className='power-month-panel';
+ const heading=document.createElement('div');heading.className='power-list-heading';const h=document.createElement('h3');h.textContent='Day-wise Records · '+monthName;const count=document.createElement('span');count.textContent=list.length+' reports';heading.append(h,count);daily.append(heading);
+ const tableWrap=document.createElement('div');tableWrap.className='power-month-table-wrap';const table=document.createElement('table');table.className='power-day-table';
+ const thead=document.createElement('thead');const tr=document.createElement('tr');['Date','APEPDCL Units','Solar Units','MD Recorded','750 DG Units','180 DG Units','Total DG Units','Diesel','Action'].forEach(v=>{const th=document.createElement('th');th.textContent=v;tr.append(th)});thead.append(tr);table.append(thead);
+ const body=document.createElement('tbody');
+ list.slice().reverse().forEach(record=>{
+  const row=document.createElement('tr');const limit=Number(record.powerProfileSnapshot?.maxMD||record.maxMD||2350);const over=Number(record.mdRecorded||0)>limit;
+  [powerDateLabel(record.date),powerFmt(record.dayUnits,2),powerFmt(record.dayGeneration,2),powerFmt(record.mdRecorded,2)+' / '+powerFmt(limit,2)+' KVA',powerFmt(record.dg750Units,2),powerFmt(record.dg180Units,2),powerFmt(record.totalDgUnits,2),powerFmt(record.dayDiesel,2)+' L'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===3&&over)td.className='power-md-exceeded-text';row.append(td)});
+  const action=document.createElement('td');const view=document.createElement('button');view.type='button';view.className='secondary-btn';view.textContent='View Day';view.onclick=()=>{root.innerHTML='';const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Detailed Month';back.onclick=()=>{root.innerHTML='';renderPowerMonthDetail(root,month,records);};root.append(back);renderPowerReportDetail(root,record);};action.append(view);row.append(action);body.append(row);
+ });
+ table.append(body);tableWrap.append(table);daily.append(tableWrap);root.append(daily);
+ const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Power Reports';back.onclick=()=>{root.innerHTML='';renderPowerReportList(root,'combined');};root.append(back);
+}
 function renderPowerReportList(root,mode='combined'){
  const rows=powerRecords();
  const currentMonth=monthKey(dayKey);
  const months=[...new Set(rows.map(x=>monthKey(x.date)))].sort().reverse();
- makeHead(root,'ELECTRICAL REPORTS','Power Report','Monthly summary and day-wise reports in one place.',false);
+ makeHead(root,'ELECTRICAL REPORTS','Power Report','SML Power Profile · Day-wise reports · Monthly cumulative report.',false);
  const toolbar=document.createElement('div');toolbar.className='power-month-tools';
  const monthSelect=document.createElement('select');monthSelect.className='power-month-select';
  const allOption=document.createElement('option');allOption.value='all';allOption.textContent='All Months';monthSelect.append(allOption);
  months.forEach(m=>{const opt=document.createElement('option');opt.value=m;opt.textContent=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(m+'-01T00:00:00'));monthSelect.append(opt)});
  if(months.includes(currentMonth))monthSelect.value=currentMonth;
- const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='primary-btn power-excel-btn';exportBtn.textContent='Download Monthly Excel ↓';
- exportBtn.disabled=!months.length;
+ const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='primary-btn power-excel-btn';exportBtn.textContent='Download Monthly Excel ↓';exportBtn.disabled=!months.length;
  exportBtn.onclick=()=>{const m=monthSelect.value==='all'?(months.includes(currentMonth)?currentMonth:months[0]):monthSelect.value;if(m)downloadPowerMonthExcel(m,rows.filter(r=>monthKey(r.date)===m));};
- const filterLabel=document.createElement('span');filterLabel.className='power-list-filter-label';filterLabel.textContent='Select report month';
  toolbar.append(monthSelect,exportBtn);root.append(toolbar);
-
- const monthPanel=document.createElement('section');monthPanel.className='power-month-panel';
- const monthHead=document.createElement('div');monthHead.className='power-list-heading';
- const mh=document.createElement('h3');mh.textContent='Monthly Consolidated Power Report';
- const monthCount=document.createElement('span');monthCount.textContent='Monthly Summary';monthHead.append(mh,monthCount);monthPanel.append(monthHead);
- const summary=document.createElement('div');summary.className='power-month-summary';monthPanel.append(summary);
- const profileMount=document.createElement('div');monthPanel.append(profileMount);
- const note=document.createElement('p');note.className='power-entry-hint';monthPanel.append(note);
- root.append(monthPanel);
-
+ const profileMount=document.createElement('div');root.append(profileMount);
+ const profileRecord=rows[0]||null;renderPowerProfileSummary(profileMount,profileRecord?powerProfileForRecord(profileRecord):readPowerProfile());
  const listWrap=document.createElement('section');listWrap.className='power-month-panel';
  const heading=document.createElement('div');heading.className='power-list-heading';
- const title=document.createElement('h3');title.textContent='Day-wise Power Records';
- const count=document.createElement('span');count.textContent=rows.length+' reports';heading.append(title,count);listWrap.append(heading);
+ const title=document.createElement('h3');title.textContent='Day-wise Power Reports';
+ const count=document.createElement('span');heading.append(title,count);listWrap.append(heading);
  const tableMount=document.createElement('div');tableMount.className='power-month-table-wrap';listWrap.append(tableMount);root.append(listWrap);
-
+ const monthPanel=document.createElement('section');monthPanel.className='power-month-panel';
+ const monthHead=document.createElement('div');monthHead.className='power-list-heading';
+ const mh=document.createElement('h3');mh.textContent='Monthly Cumulative Power Report';
+ const monthCount=document.createElement('span');monthCount.textContent='Monthly Summary';monthHead.append(mh,monthCount);
+ const monthAction=document.createElement('button');monthAction.type='button';monthAction.className='secondary-btn';monthAction.textContent='View Detailed Month';monthHead.append(monthAction);monthPanel.append(monthHead);
+ const summary=document.createElement('div');summary.className='power-month-summary';monthPanel.append(summary);
+ const note=document.createElement('p');note.className='power-entry-hint';monthPanel.append(note);root.append(monthPanel);
  const renderMonth=()=>{
   const selected=monthSelect.value;
   const list=rows.filter(x=>selected==='all'||monthKey(x.date)===selected).sort((a,b)=>a.date.localeCompare(b.date));
   const monthName=selected==='all'?'All Months':new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(selected+'-01T00:00:00'));
-  profileMount.innerHTML='';const profileRecord=list.length?list[list.length-1]:(rows[0]||null);renderPowerProfileSummary(profileMount,profileRecord?powerProfileForRecord(profileRecord):readPowerProfile());
-  summary.innerHTML='';
-  const sum=k=>list.reduce((total,r)=>total+Number(r[k]||0),0);
-  if(!list.length){
-   const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No daily reports submitted for this month.';summary.append(empty);
-   note.textContent='Monthly summary will appear after daily reports are submitted.';
-  }else{
-   const latest=list[list.length-1];
-   const run750=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg750Run),0));
-   const run180=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg180Run),0));
-   const section=(headingText,subtitle,items)=>{
-    const panel=document.createElement('section');panel.className='power-view-section power-month-section';
-    const top=document.createElement('div');top.className='power-month-section-head';const h=document.createElement('h3');h.textContent=headingText;const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=subtitle;top.append(h,p);
-    const grid=document.createElement('div');grid.className='power-view-grid power-month-metrics';
-    items.forEach(([label,value,unit=''])=>{const item=document.createElement('div');item.className='power-view-item power-month-metric';const name=document.createElement('span');name.textContent=label;const val=document.createElement('b');val.textContent=(typeof value==='number'?powerFmt(value,2):value)+(unit?' '+unit:'');item.append(name,val);grid.append(item);});
-    panel.append(top,grid);summary.append(panel);
-   };
-   section('01 · APEPDCL','Grid power · Cumulative reading',[
-    ['Till Date Units Consumption',Number(latest.tillUnits||0),'Units'],
-    ['MD Recorded · Max '+Math.max(...list.map(r=>Number(r.powerProfileSnapshot?.maxMD||r.maxMD||2350)))+' KVA',Math.max(...list.map(r=>Number(r.mdRecorded||0))),'KVA'],
-    ['Power Cut Duration',minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.powerCutTime),0)),'HH:MM']
-   ]);
-   const mdBreaches=list.filter(r=>Number(r.mdRecorded||0)>Number(r.powerProfileSnapshot?.maxMD||r.maxMD||2350));if(mdBreaches.length){const warning=document.createElement('p');warning.className='power-md-warning';warning.textContent='⚠ '+mdBreaches.length+' report(s) exceeded the configured Maximum MD. Check the day-wise reports highlighted in red.';summary.append(warning);}
-   const solarLimitTotal=list.reduce((n,r)=>n+Number(r.powerProfileSnapshot?.maxSolarGenerationUnits||r.maxSolarGenerationUnits||4000),0);const cumulativeSolarPercent=solarLimitTotal?Number(latest.tillGeneration||0)/solarLimitTotal*100:0;
-   section('02 · SOLAR','Cumulative solar generation',[
-    ['Till Date Generation',Number(latest.tillGeneration||0),'Units'],
-    ['Cumulative Generation %',cumulativeSolarPercent,'%']
-   ]);
-   section('03 · 750 KVA DG','Generator 1',[
-    ['Run Time',run750,'HH:MM'],['DG Units',sum('dg750Units'),'Units'],['Diesel Consumption',sum('dg750Diesel'),'L']
-   ]);
-   section('04 · 180 KVA DG','Generator 2',[
-    ['Run Time',run180,'HH:MM'],['DG Units',sum('dg180Units'),'Units'],['Diesel Consumption',sum('dg180Diesel'),'L']
-   ]);
-   section('05 · TOTAL DG SUMMARY','Combined generator totals',[
-    ['Total DG Units',sum('totalDgUnits'),'Units'],['Day Diesel Consumption',sum('dayDiesel'),'L']
-   ]);
-   note.textContent='Consolidated from '+list.length+' daily report(s) for '+monthName+'.';
-  }
+  const dayList=list.slice().reverse();count.textContent=dayList.length+' reports';
   tableMount.innerHTML='';
-  const dayList=rows.filter(r=>selected==='all'||monthKey(r.date)===selected).sort((a,b)=>b.date.localeCompare(a.date));
-  count.textContent=dayList.length+' reports';
-  if(!dayList.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No day-wise power records available.';tableMount.append(empty);return;}
-  const wrap=document.createElement('div');wrap.className='power-day-table-wrap';const table=document.createElement('table');table.className='power-day-table';
-  const head=document.createElement('thead');const tr=document.createElement('tr');
-  ['Date','APEPDCL Units','Solar Generation','MD Status','750 DG Units','180 DG Units','Total DG','Diesel','Action'].forEach(t=>{const th=document.createElement('th');th.textContent=t;tr.append(th)});head.append(tr);table.append(head);
-  const body=document.createElement('tbody');
-  dayList.forEach(record=>{
-   const row=document.createElement('tr');
-   [powerDateLabel(record.date),powerFmt(record.dayUnits,2),powerFmt(record.dayGeneration,2)].forEach(v=>{const td=document.createElement('td');td.textContent=v;row.append(td)});
-   const mdCell=document.createElement('td');const limit=Number(record.powerProfileSnapshot?.maxMD||record.maxMD||2350);const over=Number(record.mdRecorded||0)>limit;mdCell.textContent=powerFmt(record.mdRecorded,2)+' / '+powerFmt(limit)+' KVA'+(over?' · LIMIT EXCEEDED':'');if(over)mdCell.className='power-md-exceeded-text';row.append(mdCell);
-   [powerFmt(record.dg750Units,2),powerFmt(record.dg180Units,2),powerFmt(record.totalDgUnits,2),powerFmt(record.dayDiesel,2)+' L'].forEach(v=>{const td=document.createElement('td');td.textContent=v;row.append(td)});
-   const action=document.createElement('td');const view=document.createElement('button');view.type='button';view.className='secondary-btn';view.textContent='View';
-   view.onclick=()=>{root.innerHTML='';const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Power Report';back.onclick=()=>{root.innerHTML='';renderPowerReportList(root,'combined');};root.append(back);renderPowerReportDetail(root,record);};
-   action.append(view);row.append(action);body.append(row);
-  });
-  table.append(body);wrap.append(table);tableMount.append(wrap);
+  if(!dayList.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No day-wise power records available.';tableMount.append(empty);}
+  else{
+   const wrap=document.createElement('div');wrap.className='power-day-table-wrap';const table=document.createElement('table');table.className='power-day-table';
+   const head=document.createElement('thead');const tr=document.createElement('tr');['Date','APEPDCL Units','Solar Generation','MD Status','750 DG Units','180 DG Units','Total DG','Diesel','Action'].forEach(t=>{const th=document.createElement('th');th.textContent=t;tr.append(th)});head.append(tr);table.append(head);
+   const body=document.createElement('tbody');
+   dayList.forEach(record=>{
+    const row=document.createElement('tr');[powerDateLabel(record.date),powerFmt(record.dayUnits,2),powerFmt(record.dayGeneration,2)].forEach(v=>{const td=document.createElement('td');td.textContent=v;row.append(td)});
+    const mdCell=document.createElement('td');const limit=Number(record.powerProfileSnapshot?.maxMD||record.maxMD||2350);const over=Number(record.mdRecorded||0)>limit;mdCell.textContent=powerFmt(record.mdRecorded,2)+' / '+powerFmt(limit,2)+' KVA'+(over?' · LIMIT EXCEEDED':'');if(over)mdCell.className='power-md-exceeded-text';row.append(mdCell);
+    [powerFmt(record.dg750Units,2),powerFmt(record.dg180Units,2),powerFmt(record.totalDgUnits,2),powerFmt(record.dayDiesel,2)+' L'].forEach(v=>{const td=document.createElement('td');td.textContent=v;row.append(td)});
+    const action=document.createElement('td');const view=document.createElement('button');view.type='button';view.className='secondary-btn';view.textContent='View Day';view.onclick=()=>{root.innerHTML='';const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Power Reports';back.onclick=()=>{root.innerHTML='';renderPowerReportList(root,'combined');};root.append(back);renderPowerReportDetail(root,record);};action.append(view);row.append(action);body.append(row);
+   });
+   table.append(body);wrap.append(table);tableMount.append(wrap);
+  }
+  summary.innerHTML='';
+  if(!list.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No daily reports submitted for this month.';summary.append(empty);note.textContent='Monthly summary will appear after daily reports are submitted.';monthAction.disabled=true;return;}
+  monthAction.disabled=selected==='all';monthAction.textContent=selected==='all'?'Select a month to view details':'View Detailed Month';
+  const latest=list[list.length-1],sum=k=>list.reduce((n,r)=>n+Number(r[k]||0),0);
+  const run750=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg750Run),0)),run180=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg180Run),0));
+  const solarLimitTotal=list.reduce((n,r)=>n+Number(r.powerProfileSnapshot?.maxSolarGenerationUnits||r.maxSolarGenerationUnits||4000),0);
+  const solarPercent=solarLimitTotal?Number(latest.tillGeneration||0)/solarLimitTotal*100:0;
+  const section=(headingText,subtitle,items)=>{
+   const panel=document.createElement('section');panel.className='power-view-section power-month-section';const top=document.createElement('div');top.className='power-month-section-head';const h=document.createElement('h3');h.textContent=headingText;const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=subtitle;top.append(h,p);
+   const grid=document.createElement('div');grid.className='power-view-grid power-month-metrics';items.forEach(([label,value,unit=''])=>{const item=document.createElement('div');item.className='power-view-item power-month-metric';const name=document.createElement('span');name.textContent=label;const val=document.createElement('b');val.textContent=(typeof value==='number'?powerFmt(value,2):value)+(unit?' '+unit:'');item.append(name,val);grid.append(item);});panel.append(top,grid);summary.append(panel);
+  };
+  section('01 · APEPDCL','Monthly cumulative grid power',[
+   ['Till Date Units Consumption',Number(latest.tillUnits||0),'Units'],
+   ['Highest MD Recorded',Math.max(...list.map(r=>Number(r.mdRecorded||0))),'KVA'],
+   ['Power Cut Duration',minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.powerCutTime),0)),'HH:MM']
+  ]);
+  const breaches=list.filter(r=>Number(r.mdRecorded||0)>Number(r.powerProfileSnapshot?.maxMD||r.maxMD||2350));
+  if(breaches.length){const warning=document.createElement('p');warning.className='power-md-warning';warning.textContent='⚠ '+breaches.length+' report(s) exceeded Maximum MD. View the highlighted day-wise reports.';summary.append(warning);}
+  section('02 · SOLAR','Monthly cumulative solar generation',[
+   ['Till Date Generation',Number(latest.tillGeneration||0),'Units'],['Cumulative Generation',solarPercent,'%']
+  ]);
+  section('03 · 750 KVA DG','Monthly generator totals',[
+   ['Run Time',run750,'HH:MM'],['DG Units',sum('dg750Units'),'Units'],['Diesel Consumption',sum('dg750Diesel'),'L']
+  ]);
+  section('04 · 180 KVA DG','Monthly generator totals',[
+   ['Run Time',run180,'HH:MM'],['DG Units',sum('dg180Units'),'Units'],['Diesel Consumption',sum('dg180Diesel'),'L']
+  ]);
+  section('05 · TOTAL DG SUMMARY','Combined monthly generator totals',[
+   ['Total DG Units',sum('totalDgUnits'),'Units'],['Total Diesel Consumption',sum('dayDiesel'),'L']
+  ]);
+  note.textContent='Consolidated from '+list.length+' daily report(s) for '+monthName+'.';
  };
- monthSelect.addEventListener('change',renderMonth);
- renderMonth();
+ monthAction.onclick=()=>{if(monthSelect.value!=='all'){root.innerHTML='';renderPowerMonthDetail(root,monthSelect.value,rows);}};
+ monthSelect.addEventListener('change',renderMonth);renderMonth();
 }
 function renderDailyReport(root){renderUnifiedDailyTable(root,true);}
 function renderProductionEntry(root,title){
