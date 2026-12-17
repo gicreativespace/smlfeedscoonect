@@ -553,7 +553,7 @@ function renderPowerEntry(root,startEditingRecord=null){
  const dateWrap=document.createElement('div');dateWrap.className='power-field';const label=document.createElement('label');label.textContent='Report Date (DD/MM/YYYY)';label.htmlFor='powerReportDate';const date=document.createElement('input');date.type='date';date.id='powerReportDate';date.name='date';date.value=dayKey;date.required=true;date.max=dayKey;dateWrap.append(label,date);top.append(dateWrap);
  const dateStatus=document.createElement('p');dateStatus.className='power-entry-hint';dateStatus.textContent='Display format: DD/MM/YYYY. Monthly totals include this date and earlier submitted days in the same month.';top.append(dateStatus);form.append(top);
  renderPowerProfilePanel(form,canEditPowerProfile());
- const profileAtEntry=readPowerProfile();
+ const profileAtEntry={...readPowerProfile(),...(startEditingRecord?.powerProfileSnapshot||{}),...(startEditingRecord?.maxMD?{maxMD:startEditingRecord.maxMD}:{}),...(startEditingRecord?.maxSolarGenerationUnits?{maxSolarGenerationUnits:startEditingRecord.maxSolarGenerationUnits}:{})};
  const sections=[];
  powerFields.forEach(group=>{
   const fields=group.fields.map(field=>{const copy=[...field];if(copy[0]==='mdRecorded')copy[1]='MD Recorded (Max '+profileAtEntry.maxMD+' KVA)';if(copy[0]==='generationPercent')copy[1]='Generation % (of '+powerFmt(profileAtEntry.maxSolarGenerationUnits)+' Units)';return copy;});
@@ -732,6 +732,7 @@ function renderPowerReportList(root,mode='combined'){
     ['MD Recorded · Max '+Math.max(...list.map(r=>Number(r.powerProfileSnapshot?.maxMD||r.maxMD||2350)))+' KVA',Math.max(...list.map(r=>Number(r.mdRecorded||0))),'KVA'],
     ['Power Cut Duration',minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.powerCutTime),0)),'HH:MM']
    ]);
+   const mdBreaches=list.filter(r=>Number(r.mdRecorded||0)>Number(r.powerProfileSnapshot?.maxMD||r.maxMD||2350));if(mdBreaches.length){const warning=document.createElement('p');warning.className='power-md-warning';warning.textContent='⚠ '+mdBreaches.length+' report(s) exceeded the configured Maximum MD. Check the day-wise reports highlighted in red.';summary.append(warning);}
    const solarLimitTotal=list.reduce((n,r)=>n+Number(r.powerProfileSnapshot?.maxSolarGenerationUnits||r.maxSolarGenerationUnits||4000),0);const cumulativeSolarPercent=solarLimitTotal?Number(latest.tillGeneration||0)/solarLimitTotal*100:0;
    section('02 · SOLAR','Cumulative solar generation',[
     ['Till Date Generation',Number(latest.tillGeneration||0),'Units'],
