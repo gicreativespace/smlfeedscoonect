@@ -617,7 +617,12 @@ function renderPowerReportDetail(root,record){
  const grid=document.createElement('div');grid.className='power-view-grid';
  [['APEPDCL Till Date Units',totals.tillUnits],['Solar Till Date Generation',totals.tillGeneration],['750 KVA DG Run Time',totals.dg750Run],['750 KVA DG Units',powerFmt(totals.dg750Units,2)],['750 KVA DG Diesel',powerFmt(totals.dg750Diesel,2)+' L'],['180 KVA DG Run Time',totals.dg180Run],['180 KVA DG Units',powerFmt(totals.dg180Units,2)],['180 KVA DG Diesel',powerFmt(totals.dg180Diesel,2)+' L'],['Till Date Diesel',totals.tillDiesel]].forEach(([l,v])=>{const item=document.createElement('div');item.className='power-view-item';const name=document.createElement('span');name.textContent=l;const value=document.createElement('b');value.textContent=typeof v==='number'?powerFmt(v,2):v;item.append(name,value);grid.append(item)});
  running.append(grid);root.append(running);
- const actions=document.createElement('div');actions.className='power-detail-actions';const edit=document.createElement('button');edit.type='button';edit.className='primary-btn';edit.textContent='Edit Report';edit.onclick=()=>{root.innerHTML='';renderPowerEntry(root,record);};actions.append(edit);root.append(actions);
+ if(selectedPath[0]==='Electrical'){
+  const actions=document.createElement('div');actions.className='power-detail-actions';
+  const edit=document.createElement('button');edit.type='button';edit.className='primary-btn';edit.textContent='Edit Report';
+  edit.onclick=()=>{root.innerHTML='';renderPowerEntry(root,record);};
+  actions.append(edit);root.append(actions);
+ }
 }
 function downloadPowerMonthExcel(month,records){
  const monthDate=new Date(month+'-01T00:00:00');const monthName=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'}).format(monthDate).toUpperCase();
