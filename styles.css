@@ -1637,3 +1637,87 @@ td,th{font-size:14px}
  .power-day-table td{padding:13px 10px!important;font-size:13.5px!important}
  .power-day-table td:last-child button{font-size:13.5px!important}
 }
+
+
+/* Premium Power Reports navigation only. Keep global dashboard navigation and
+   all non-Power screens unchanged. */
+#detailScreen.power-report-active .dashboard-head #backBtn,
+#detailScreen.power-report-active .dashboard-head #detailHomeBtn{
+ display:none!important;
+}
+.power-report-nav{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ width:100%;
+ margin:14px 0 20px;
+}
+.power-report-nav-btn{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:12px!important;
+ min-width:0!important;
+ min-height:66px!important;
+ padding:12px 16px!important;
+ border:1px solid #d8e9ed!important;
+ border-radius:16px!important;
+ background:linear-gradient(145deg,#ffffff 0%,#f1f9fa 100%)!important;
+ color:#174e5a!important;
+ box-shadow:0 5px 16px rgba(8,91,112,.08),inset 0 1px 0 rgba(255,255,255,.9)!important;
+ text-align:left!important;
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease!important;
+}
+.power-report-nav-btn:hover{
+ transform:translateY(-1px);
+ border-color:#9bcbd2!important;
+ box-shadow:0 8px 20px rgba(8,91,112,.13)!important;
+}
+.power-report-nav-home{
+ border-color:#087e83!important;
+ background:linear-gradient(135deg,#087e83 0%,#075b69 100%)!important;
+ color:#fff!important;
+ box-shadow:0 6px 18px rgba(8,126,131,.2)!important;
+}
+.power-report-nav-icon{
+ display:grid;
+ place-items:center;
+ flex:0 0 40px;
+ width:40px;
+ height:40px;
+ border-radius:12px;
+ background:#e3f2f4;
+ color:#087e83;
+ font-size:25px;
+ font-weight:800;
+ line-height:1;
+}
+.power-report-nav-home .power-report-nav-icon{
+ background:rgba(255,255,255,.16);
+ color:#fff;
+}
+.power-report-nav-copy{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ min-width:0;
+ gap:3px;
+}
+.power-report-nav-copy b{
+ font-size:15px;
+ line-height:1.2;
+ font-weight:900;
+}
+.power-report-nav-copy small{
+ font-size:11px;
+ line-height:1.25;
+ opacity:.78;
+ white-space:normal;
+}
+@media(max-width:600px){
+ .power-report-nav{gap:8px;margin:10px 0 16px}
+ .power-report-nav-btn{min-height:62px!important;padding:10px 11px!important;gap:8px!important;border-radius:14px!important}
+ .power-report-nav-icon{flex-basis:34px;width:34px;height:34px;border-radius:10px;font-size:22px}
+ .power-report-nav-copy b{font-size:13px}
+ .power-report-nav-copy small{font-size:10px}
+}
