@@ -27,7 +27,7 @@ const saveRecord=(key,record)=>{const rows=readRecords(key);rows.push({...record
 const updateRecord=(key,recordId,patch)=>{const rows=readRecords(key),i=rows.findIndex(x=>x.recordId===recordId);if(i<0)return false;rows[i]={...rows[i],...patch,updatedAt:new Date().toISOString()};localStorage.setItem(key,JSON.stringify(rows));return true;};
 const todayRows=key=>readRecords(key).filter(x=>x.date===dayKey);
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
-function showRole(){roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;}
+function showRole(){roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;const grid=document.getElementById('roleGrid');if(grid)grid.hidden=false;}
 function showDashboard(){
  roleScreen.hidden=true;dashboardScreen.hidden=false;detailScreen.hidden=true;
  const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath[selectedPath.length-1];
@@ -47,7 +47,7 @@ function showDashboard(){
 }
 function choiceButtons(items,onChoose){const row=document.createElement('div');row.className='choice-row';items.forEach(item=>{const b=document.createElement('button');b.className='choice-btn';b.textContent=item;b.onclick=()=>onChoose(item);row.appendChild(b)});return row;}
 function chooseRole(role){
- selectedPath=[role];subRoleArea.hidden=false;subRoleArea.innerHTML='';
+ selectedPath=[role];subRoleArea.hidden=false;subRoleArea.innerHTML='';const grid=document.getElementById('roleGrid');if(grid)grid.hidden=role==='Incharges';
  if(role==='Incharges'){
   subRoleArea.innerHTML='<h3>Incharges</h3><p class="muted small">Select your role to continue.</p>';
   subRoleArea.appendChild(choiceButtons(['General Incharge','Shift Incharge'],type=>{
