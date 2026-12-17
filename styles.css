@@ -1674,10 +1674,10 @@ td,th{font-size:14px}
  box-shadow:0 8px 20px rgba(8,91,112,.13)!important;
 }
 .power-report-nav-home{
- border-color:#087e83!important;
- background:linear-gradient(135deg,#087e83 0%,#075b69 100%)!important;
- color:#fff!important;
- box-shadow:0 6px 18px rgba(8,126,131,.2)!important;
+ border-color:#d8e9ed!important;
+ background:linear-gradient(145deg,#ffffff 0%,#f1f9fa 100%)!important;
+ color:#174e5a!important;
+ box-shadow:0 5px 16px rgba(8,91,112,.08),inset 0 1px 0 rgba(255,255,255,.9)!important;
 }
 .power-report-nav-icon{
  display:grid;
