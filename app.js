@@ -131,8 +131,8 @@ function renderUnifiedDailyTable(root,forceView=false){
  const cell=(tr,val,canEdit,item,key)=>{const td=document.createElement('td');if(canEdit){const i=document.createElement('input');i.type='number';i.min='0';i.step='0.001';i.inputMode='decimal';i.className='qty-input';i.dataset.item=item;i.dataset.key=key;i.value=val?String(val):'';i.placeholder='0.000';inputs.push(i);td.append(i);}else td.textContent=num(val).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(td);};
  data.items.forEach(item=>{
   const o=getOpening(activeFeed,item),p=getProduction(activeFeed,item),s=salesFor(item),tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;tr.append(th);
-  if(van){cell(tr,o.u1,godown,item,'u1Opening');cell(tr,o.u2,godown,item,'u2Opening');cell(tr,p.u1,production&&unit==='Unit 1',item,'u1Production');cell(tr,p.u2,production&&unit==='Unit 2',item,'u2Production');cell(tr,p.u3,production&&unit==='Unit 3',item,'u3Production');}
-  else{cell(tr,o.total,godown,item,'opening');cell(tr,p.total,production,item,'production');}
+  if(van){cell(tr,o.u1,godown,item,'u1Opening');cell(tr,o.u2,godown,item,'u2Opening');cell(tr,production?(returned?.values?.[item]??''):p.u1,production&&unit==='Unit 1',item,'u1Production');cell(tr,production?(returned?.values?.[item]??''):p.u2,production&&unit==='Unit 2',item,'u2Production');cell(tr,production?(returned?.values?.[item]??''):p.u3,production&&unit==='Unit 3',item,'u3Production');}
+  else{cell(tr,o.total,godown,item,'opening');cell(tr,production?(returned?.values?.[item]??''):p.total,production,item,'production');}
   cell(tr,s,salesMode,item,'sale');const td=document.createElement('td');td.className='closing-value';td.textContent=(o.total+p.total-s).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(td);body.append(tr);
  });
  table.append(body);wrap.append(table);root.append(wrap);
