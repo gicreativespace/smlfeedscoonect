@@ -338,10 +338,8 @@ function renderUnifiedDailyTable(root,forceView=false){
  const legacyUnit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'';
  const employeeName=selectedPath.includes('General Incharge')?(selectedPath[2]||''):(shiftProduction?(selectedPath[2]||''):(managerProduction?'Manager':''));
  const assignment=window.sfcProductionAssignment&&window.sfcProductionAssignment.date===dayKey?window.sfcProductionAssignment:{date:dayKey,unit:'',shift:''};
- if(shiftProduction&&!window.sfcProductionAssignment)window.sfcProductionAssignment=assignment;
- const dailyShiftKey='sfc_shift_'+factoryDayKey();const savedDailyShift=localStorage.getItem(dailyShiftKey)||'';
- const unit=shiftProduction?'':legacyUnit;
- const selectedShift=shiftProduction?savedDailyShift:(selectedPath.find(x=>/^Shift [123]$/.test(x))||'');
+ const unit=production?assignment.unit:legacyUnit;
+ const selectedShift=production?assignment.shift:(selectedPath.find(x=>/^Shift [123]$/.test(x))||'');
  const production=shiftProduction||generalProduction||managerProduction;
  const editable=godown||salesMode||production;
  makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
@@ -352,13 +350,15 @@ function renderUnifiedDailyTable(root,forceView=false){
   root.append(entry);
  }
  makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
- if(shiftProduction){
+ if(production){
   const assignmentPanel=document.createElement('section');assignmentPanel.className='production-assignment-panel';
-  assignmentPanel.innerHTML='<div class="production-assignment-heading"><b>Today’s Shift</b><span>Select your Shift once for this Factory Day. You can update all three Units.</span></div><div class="production-assignment-fields"><label>Shift<select id="productionShiftSelect"><option value="">Select Shift</option><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select></label></div>';
+  assignmentPanel.innerHTML='<div class="production-assignment-heading"><b>Production Entry Selection</b><span>First select Unit, then select Shift. Only the selected Unit column will be editable.</span></div><div class="production-assignment-fields"><label>Unit<select id="productionUnitSelect"><option value="">Select Unit</option><option>Unit 1</option><option>Unit 2</option><option>Unit 3</option></select></label><label>Shift<select id="productionShiftSelect" disabled><option value="">Select Shift</option><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select></label></div>';
   root.append(assignmentPanel);
-  const shiftSelect=assignmentPanel.querySelector('#productionShiftSelect');shiftSelect.value=selectedShift;
-  shiftSelect.addEventListener('change',()=>{if(shiftSelect.value)localStorage.setItem(dailyShiftKey,shiftSelect.value);else localStorage.removeItem(dailyShiftKey);root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
-  if(!selectedShift){const hint=document.createElement('p');hint.className='production-assignment-hint';hint.textContent='Select today’s Shift to enable Production entry for all Units.';root.append(hint);}
+  const unitSelect=assignmentPanel.querySelector('#productionUnitSelect'),shiftSelect=assignmentPanel.querySelector('#productionShiftSelect');
+  unitSelect.value=unit||'';shiftSelect.disabled=!unitSelect.value;shiftSelect.value=selectedShift||'';
+  unitSelect.addEventListener('change',()=>{window.sfcProductionAssignment={date:dayKey,unit:unitSelect.value,shift:''};root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
+  shiftSelect.addEventListener('change',()=>{window.sfcProductionAssignment={date:dayKey,unit:unitSelect.value,shift:shiftSelect.value};root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
+  if(!unit||!selectedShift){const hint=document.createElement('p');hint.className='production-assignment-hint';hint.textContent=!unit?'Select Unit first.':'Now select Shift to enable Production entry.';root.append(hint);}
  }
  const data=feedData[activeFeed],van=activeFeed==='Vannamei';
  const salesRows=factoryRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
@@ -368,7 +368,7 @@ function renderUnifiedDailyTable(root,forceView=false){
  const heads=van?['Item','U1 Opening (MT)','U2 Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)']:['Item','Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)'];
  const thead=document.createElement('thead'),hr=document.createElement('tr');heads.forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.append(th);});thead.append(hr);table.append(thead);
  const body=document.createElement('tbody');
- const latestProd=(u,item)=>factoryRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===u&&(!shiftProduction||x.shift===selectedShift)&&x.values?.[item]!=null).slice(-1)[0];
+ const latestProd=(u,item)=>factoryRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===u&&(!selectedShift||x.shift===selectedShift)&&x.values?.[item]!=null).slice(-1)[0];
  const cell=(tr,value,canEdit,item,key)=>{
   const td=document.createElement('td');
   if(canEdit){const input=document.createElement('input');input.type='number';input.min='0';input.step='0.001';input.inputMode='decimal';input.className='qty-input';input.dataset.item=item;input.dataset.key=key;input.value=value!==''&&value!=null?String(value):'';input.placeholder='0.000';inputs.push(input);td.append(input);}
@@ -380,7 +380,7 @@ function renderUnifiedDailyTable(root,forceView=false){
   if(van){cell(tr,opening.u1,godown,item,'u1Opening');cell(tr,opening.u2,godown,item,'u2Opening');}
   else cell(tr,opening.total,godown,item,'opening');
   ['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{
-   const k='u'+(i+1),allowed=generalProduction||(shiftProduction&&!!selectedShift);
+   const k='u'+(i+1),allowed=production&&!!unit&&!!selectedShift&&unit===u;
    const value=p[k];
    cell(tr,allowed?'':value,allowed,item,k+'Production');
   });
@@ -416,17 +416,19 @@ function renderUnifiedDailyTable(root,forceView=false){
   }else if(salesMode){
    data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);if(!input||input.value==='')return;const delta=num(input.value)-salesFor(item);if(Math.abs(delta)>0.000001)saveRecord('sfc_sales_samples',{date,feed:activeFeed,item,quantity:delta,employee,entryType:'Sale Entry',adjustment:true,submittedAt:stamp,updatedAt:stamp});});
   }else if(shiftProduction||generalProduction||managerProduction){
-   if(shiftProduction&&!selectedShift){feedback.textContent='Please select today’s Shift before submitting.';return;}
-   ['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{
-    const key='u'+(i+1)+'Production',values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===key);values[item]=input&&input.value!==''?num(input.value):null;});
-    if(Object.values(values).some(v=>v!==null))saveRecord('sfc_production_samples',{date,feed:activeFeed,unit:u,shift:shiftProduction?selectedShift:'General',employee,entryType:'Production Entry',values,status:'approved',approvedAt:stamp,submittedAt:stamp,updatedAt:stamp});
-   });
+   if(!unit||!selectedShift){feedback.textContent='Please select Unit first and then Shift.';return;}
+   const key='u'+(['Unit 1','Unit 2','Unit 3'].indexOf(unit)+1)+'Production',values={};
+   data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===key);values[item]=input&&input.value!==''?num(input.value):null;});
+   const existing=factoryRows('sfc_production_samples').find(x=>x.date===date&&x.feed===activeFeed&&x.unit===unit&&x.shift===selectedShift&&x.employee===employee);
+   const record={date,feed:activeFeed,unit,shift:selectedShift,employee,entryType:'Production Entry',values,status:'approved',approvedAt:stamp,submittedAt:stamp,updatedAt:stamp};
+   if(existing)updateRecord('sfc_production_samples',existing.recordId,record);else saveRecord('sfc_production_samples',record);
+   window.sfcProductionAssignment=null;
   }
   showDashboard();updateDashboardSummary();
  };
  root.append(form);
  const note=document.createElement('p');note.className='report-footnote';
- note.textContent=godown?'Only Opening Stock columns are editable.':salesMode?'Only Sales quantities are editable.':shiftProduction?'Select your Shift once per Factory Day. All three Unit Production columns are editable and update the Day Report immediately.':'All three Unit Production columns are editable. Production updates appear immediately in the Day Report.';
+ note.textContent=godown?'Only Opening Stock columns are editable.':salesMode?'Only Sales quantities are editable.':production?'Select Unit first, then Shift. Only that Unit’s Production column is editable and updates the Day Report immediately.':'';
  root.append(note);
 }
 
