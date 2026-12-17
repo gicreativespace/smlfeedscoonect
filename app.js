@@ -13,11 +13,11 @@ const factoryMonth=dateKey=>dateKey.slice(0,7);
 
 
 const workspaceByRole={
- Management:[['Production Reports','View production reports and approvals','▥'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Department Overview','View department status','◫']],
- Manager:[['Production Approval','Review consolidated production and approval status','✓'],['Production Reports','View production reports','▥'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
- 'General Incharge':[['Shift Report','Review all Unit & Shift production reports','▥'],['Production Reports','View production reports','▤'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Corrections','Review returned entries and corrections','↻']],
- 'Shift Incharge':[['My Shift Report','View your Unit & Shift production reports','▥'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
- Electrical:[['Daily Power Report Entry','Submit today’s Electrical readings','ϟ'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥']],
+ Management:[['Production Reports','View production reports and approvals','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Department Overview','View department status','◫']],
+ Manager:[['Production Approval','Review consolidated production and approval status','✓'],['Production Reports','View production reports','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
+ 'General Incharge':[['Shift Report','Review all Unit & Shift production reports','▥'],['Production Reports','View production reports','▤'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Corrections','Review returned entries and corrections','↻']],
+ 'Shift Incharge':[['My Shift Report','View your Unit & Shift production reports','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
+ Electrical:[['Daily Power Report Entry','Submit today’s Electrical readings','ϟ'],['Power Reports','Daily and Monthly Power Reports','ϟ']],
  Godown:[['Daily Opening Report','View daily opening stock entries','▤'],['Stock Entry','Submit opening stock','＋']],
  Sales:[['Daily Sales Report','View daily sales entries','▤'],['Sales Entry','Submit daily sales','＋']]
 };
@@ -795,10 +795,24 @@ function renderMonthlyFile(root){
  sales.forEach(r=>add('Sales',r));stock.forEach(r=>add('Stock',r));if(!sales.length&&!stock.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=6;td.textContent='No monthly sales or stock records.';tr.append(td);body.append(tr);}table.append(body);panel.append(table);
  };select.addEventListener('change',draw);draw();
 }
+function renderPowerReportsHub(root){
+ makeHead(root,'ELECTRICAL REPORTS','Power Reports','Select the report you want to view.',false);
+ const grid=document.createElement('div');grid.className='workspace-grid';
+ [['Daily Power Reports','View submitted day-wise reports','▤','daily'],['Monthly Power Reports','View monthly consolidated summaries','▥','monthly']].forEach(([title,desc,icon,period])=>{
+  const card=document.createElement('button');card.type='button';card.className='workspace-card';
+  const ic=document.createElement('span');ic.className='tile-icon';ic.textContent=icon;
+  const name=document.createElement('b');name.textContent=title;
+  const detail=document.createElement('span');detail.textContent=desc;
+  card.append(ic,name,detail);card.addEventListener('click',()=>{root.innerHTML='';renderPowerReportList(root,period);});
+  grid.append(card);
+ });
+ root.append(grid);
+}
 function openDetail(title,desc){
  dashboardScreen.hidden=true;detailScreen.hidden=false;
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
+ if(title==='Power Reports'){renderPowerReportsHub(content);return;}
  if(title==='Monthly Reports File'){renderMonthlyFile(content);return;}
  if(title==='Daily Opening Report'){renderFactoryDaily(content,'stock');return;}
  if(title==='Daily Sales Report'){renderFactoryDaily(content,'sales');return;}
