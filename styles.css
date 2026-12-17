@@ -238,3 +238,16 @@
 .today-info-card small{margin:0;color:#68828A;font-size:11px}
 .today-info-card time{font-weight:900;color:#087D99;font-variant-numeric:tabular-nums}
 @media(max-width:720px){.summary-strip.today-info-strip{grid-template-columns:1fr}.today-info-card{min-height:86px}}
+
+
+/* Electrical report status and monthly Excel actions */
+.power-today-status{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid #DCECEF;color:#55747D;font-size:12px;font-weight:800}
+.power-today-status[hidden]{display:none!important}
+.power-status-badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:900;white-space:nowrap}
+.power-status-badge.is-submitted{background:#E3F5EC;color:#18734F;border:1px solid #BCE6D1}
+.power-status-badge.is-pending{background:#FDEBED;color:#B43E4B;border:1px solid #F4C9CE}
+.power-month-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%}
+.power-month-tools .power-month-select{min-width:0}
+.power-excel-btn{min-height:44px;padding:10px 16px;white-space:nowrap}
+.power-edit-report{margin:10px 0 0;min-height:42px;padding:10px 15px;border-color:#A9DDE5;background:#F0FAFC;font-weight:900}
+@media(max-width:520px){.power-month-tools{grid-template-columns:1fr}.power-excel-btn{width:100%}.power-today-status{align-items:flex-start;flex-direction:column;gap:7px}}
