@@ -806,10 +806,10 @@ function renderPowerReportList(root,mode='combined'){
   summary.innerHTML='';
   if(!list.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No daily reports submitted for this month.';summary.append(empty);note.textContent='Monthly summary will appear after daily reports are submitted.';monthAction.disabled=true;return;}
   monthAction.disabled=false;monthAction.textContent='View Detailed Month';
-  const latest=list[list.length-1],sum=k=>list.reduce((n,r)=>n+Number(r[k]||0),0);
+  const sum=k=>list.reduce((n,r)=>n+Number(r[k]||0),0);
   const run750=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg750Run),0)),run180=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg180Run),0));
   const solarLimitTotal=Number(readPowerProfile().maxSolarGenerationUnits||4000);
-  const daysUpTo=Number(latest.date?.slice(8,10)||0);
+  const daysUpTo=list.length;
   const solarPercent=solarLimitTotal&&daysUpTo?sum('dayGeneration')/(solarLimitTotal*daysUpTo)*100:0;
   const section=(headingText,subtitle,items)=>{
    const panel=document.createElement('section');panel.className='power-view-section power-month-section';const top=document.createElement('div');top.className='power-month-section-head';const h=document.createElement('h3');h.textContent=headingText;const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=subtitle;top.append(h,p);
