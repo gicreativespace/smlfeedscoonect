@@ -30,7 +30,7 @@ const num=v=>Number.isFinite(Number(v))?Number(v):0;
 function showRole(){roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;}
 function showDashboard(){
  roleScreen.hidden=true;dashboardScreen.hidden=false;detailScreen.hidden=true;
- const role=selectedPath[selectedPath.length-1];
+ const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath[selectedPath.length-1];
  document.getElementById('dashboardTitle').textContent=role+' Dashboard';
  document.getElementById('rolePath').textContent=selectedPath.join('  ›  ');
  const homeEntry=document.getElementById('homeEntryPanel');if(homeEntry){homeEntry.remove();}
