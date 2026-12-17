@@ -453,7 +453,7 @@ function appendMonthlyRunning(root,date,recordOverride=null){
  rows.forEach(([label,value])=>{const item=document.createElement('div');item.className='power-running-item';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=value;item.append(l,v);grid.append(item)});
  panel.append(grid);root.append(panel);
 }
-function renderPowerEntry(root){
+function renderPowerEntry(root,startEditingRecord=null){
  makeHead(root,'ELECTRICAL DEPARTMENT','Daily Power Report','One report per day · Monthly cumulative values calculate automatically.');
  const form=document.createElement('form');form.className='power-entry-form';
  const top=document.createElement('div');top.className='power-entry-date';
@@ -520,6 +520,7 @@ function renderPowerEntry(root){
  ['aShift','bShift','cShift','dayGeneration','dg750Run','dg750Units','dg750Diesel','dg180Run','dg180Units','dg180Diesel'].forEach(k=>form.elements[k].addEventListener('input',updateCumulative));
  date.addEventListener('change',syncDate);
  syncDate();
+ if(startEditingRecord){const editButton=form.querySelector('.power-edit-report');if(editButton)editButton.click();}
  form.onsubmit=e=>{
   e.preventDefault();
   const selectedDate=date.value;
@@ -556,6 +557,7 @@ function renderPowerReportDetail(root,record){
  const grid=document.createElement('div');grid.className='power-view-grid';
  [['APEPDCL Till Date Units',totals.tillUnits],['Solar Till Date Generation',totals.tillGeneration],['750 KVA DG Run Time',totals.dg750Run],['750 KVA DG Units',powerFmt(totals.dg750Units,2)],['750 KVA DG Diesel',powerFmt(totals.dg750Diesel,2)+' L'],['180 KVA DG Run Time',totals.dg180Run],['180 KVA DG Units',powerFmt(totals.dg180Units,2)],['180 KVA DG Diesel',powerFmt(totals.dg180Diesel,2)+' L'],['Till Date Diesel',totals.tillDiesel]].forEach(([l,v])=>{const item=document.createElement('div');item.className='power-view-item';const name=document.createElement('span');name.textContent=l;const value=document.createElement('b');value.textContent=typeof v==='number'?powerFmt(v,2):v;item.append(name,value);grid.append(item)});
  running.append(grid);root.append(running);
+ const actions=document.createElement('div');actions.className='power-detail-actions';const edit=document.createElement('button');edit.type='button';edit.className='primary-btn';edit.textContent='Edit Report';edit.onclick=()=>{root.innerHTML='';renderPowerEntry(root,record);};actions.append(edit);root.append(actions);
 }
 function downloadPowerMonthExcel(month,records){
  const monthDate=new Date(month+'-01T00:00:00');const monthName=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'}).format(monthDate).toUpperCase();
@@ -588,11 +590,6 @@ function renderPowerReportList(root){
  };
  monthSelect.addEventListener('change',renderMonth);if(months.length)renderMonth();else{summary.innerHTML='<p class="report-update-empty">Monthly summary will appear after the first daily submission.</p>';}
  root.append(monthPanel);
- const daily=document.createElement('section');daily.className='power-daily-list';
- const dh=document.createElement('div');dh.className='power-list-heading';const dtitle=document.createElement('h3');dtitle.textContent='Day-wise Reports';const dcount=document.createElement('span');dcount.textContent=rows.length+' reports';dh.append(dtitle,dcount);daily.append(dh);
- if(!rows.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No Power Reports submitted yet.';daily.append(empty);}
- rows.forEach(r=>{const item=document.createElement('button');item.type='button';item.className='power-day-card';const left=document.createElement('span');left.className='power-day-copy';const title=document.createElement('b');title.textContent=powerDateLabel(r.date);const sub=document.createElement('small');sub.textContent='APEPDCL · Solar · DG · '+(r.employee||'Electrical');left.append(title,sub);const right=document.createElement('span');right.className='power-day-open';right.textContent='View Report  →';item.append(left,right);item.onclick=()=>{root.innerHTML='';const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Power Reports';back.onclick=()=>{root.innerHTML='';renderPowerReportList(root);};root.append(back);renderPowerReportDetail(root,r);};daily.append(item)});
- root.append(daily);
 }
 function renderDailyReport(root){renderUnifiedDailyTable(root,true);}
 function renderProductionEntry(root,title){
