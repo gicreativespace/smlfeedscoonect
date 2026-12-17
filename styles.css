@@ -1118,3 +1118,24 @@ main{padding-bottom:66px!important}
  .power-month-panel .power-month-metric{min-height:62px!important;padding:9px!important}
  .power-month-panel .power-month-metric b{font-size:13px!important}
 }
+
+
+/* Daily Report TOTAL row: bold, high-contrast summary for both feeds. */
+.daily-total-row th,
+.daily-total-row td{
+ font-weight:950!important;
+ color:#103f4b!important;
+ background:#d9f0f2!important;
+ border-top:3px solid #087f8c!important;
+ border-bottom:2px solid #087f8c!important;
+}
+.daily-total-row th{
+ letter-spacing:.5px;
+ color:#075c68!important;
+}
+.daily-total-row .daily-total-highlight{
+ color:#073f49!important;
+ background:#a9e0e4!important;
+ font-weight:1000!important;
+ box-shadow:inset 0 0 0 1px #63b9c2;
+}
