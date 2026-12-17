@@ -131,7 +131,10 @@ if(entryStatusToggle){
  });
 }
 
-document.getElementById('backBtn').onclick=showDashboard;
+let detailBackHandler=()=>showDashboard();
+document.getElementById('backBtn').onclick=()=>detailBackHandler();
+const detailHead=document.querySelector('#detailScreen .dashboard-head');
+if(detailHead&&!document.getElementById('detailHomeBtn')){const home=document.createElement('button');home.id='detailHomeBtn';home.type='button';home.className='outline-btn';home.textContent='⌂ Home';home.addEventListener('click',()=>showDashboard());detailHead.append(home);}
 function latestEntryStamp(key){
  const rows=todayRows(key);
  return rows.reduce((latest,row)=>{const stamp=row.updatedAt||row.submittedAt;return stamp&&(!latest||Date.parse(stamp)>Date.parse(latest))?stamp:latest;},'');
@@ -697,7 +700,7 @@ function renderPowerMonthDetail(root,month,records){
  const latest=list[list.length-1];
  const run750=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg750Run),0));
  const run180=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg180Run),0));
- const solarLimitTotal=list.reduce((n,r)=>n+Number(r.powerProfileSnapshot?.maxSolarGenerationUnits||r.maxSolarGenerationUnits||4000),0);
+ const solarLimitTotal=Number(powerProfileForRecord(latest).maxSolarGenerationUnits||readPowerProfile().maxSolarGenerationUnits);
  const cumulativeSolarPercent=solarLimitTotal?Number(latest.tillGeneration||0)/solarLimitTotal*100:0;
  const section=(headingText,subtitle,items)=>{
   const panel=document.createElement('section');panel.className='power-view-section power-month-section';
@@ -733,10 +736,10 @@ function renderPowerMonthDetail(root,month,records){
  list.slice().reverse().forEach(record=>{
   const row=document.createElement('tr');const limit=Number(record.powerProfileSnapshot?.maxMD||record.maxMD||2350);const over=Number(record.mdRecorded||0)>limit;
   [powerDateLabel(record.date),powerFmt(record.dayUnits,2),powerFmt(record.dayGeneration,2),powerFmt(record.mdRecorded,2)+' / '+powerFmt(limit,2)+' KVA',powerFmt(record.dg750Units,2),powerFmt(record.dg180Units,2),powerFmt(record.totalDgUnits,2),powerFmt(record.dayDiesel,2)+' L'].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===3&&over)td.className='power-md-exceeded-text';row.append(td)});
-  const action=document.createElement('td');const view=document.createElement('button');view.type='button';view.className='secondary-btn';view.textContent='View Day';view.onclick=()=>{root.innerHTML='';const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Detailed Month';back.onclick=()=>{root.innerHTML='';renderPowerMonthDetail(root,month,records);};root.append(back);renderPowerReportDetail(root,record);};action.append(view);row.append(action);body.append(row);
+  const action=document.createElement('td');const view=document.createElement('button');view.type='button';view.className='secondary-btn';view.textContent='View Day';view.onclick=()=>{detailBackHandler=()=>{root.innerHTML='';renderPowerMonthDetail(root,month,records);};root.innerHTML='';const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Detailed Month';back.onclick=()=>detailBackHandler();root.append(back);renderPowerReportDetail(root,record);};action.append(view);row.append(action);body.append(row);
  });
  table.append(body);tableWrap.append(table);daily.append(tableWrap);root.append(daily);
- const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Power Reports';back.onclick=()=>{root.innerHTML='';renderPowerReportList(root,'combined');};root.append(back);
+ const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Power Reports';back.onclick=()=>{detailBackHandler=()=>showDashboard();root.innerHTML='';renderPowerReportList(root,'combined');};root.append(back);
 }
 function renderPowerReportList(root,mode='combined'){
  const rows=powerRecords();
@@ -752,15 +755,15 @@ function renderPowerReportList(root,mode='combined'){
  exportBtn.onclick=()=>{const m=monthSelect.value==='all'?(months.includes(currentMonth)?currentMonth:months[0]):monthSelect.value;if(m)downloadPowerMonthExcel(m,rows.filter(r=>monthKey(r.date)===m));};
  toolbar.append(monthSelect,exportBtn);root.append(toolbar);
  const profileMount=document.createElement('div');root.append(profileMount);
- const profileRecord=rows[0]||null;renderPowerProfileSummary(profileMount,profileRecord?powerProfileForRecord(profileRecord):readPowerProfile());
+ const currentProfile=readPowerProfile();renderPowerProfileSummary(profileMount,currentProfile);
  const listWrap=document.createElement('section');listWrap.className='power-month-panel';
  const heading=document.createElement('div');heading.className='power-list-heading';
- const title=document.createElement('h3');title.textContent='Day-wise Power Reports';
+ const title=document.createElement('h3');title.textContent='Day-wise Power Reports · Service No: '+(currentProfile.serviceNumber||'Not set')+' · MD MAX: '+powerFmt(currentProfile.maxMD)+' KVA';
  const count=document.createElement('span');heading.append(title,count);listWrap.append(heading);
  const tableMount=document.createElement('div');tableMount.className='power-month-table-wrap';listWrap.append(tableMount);root.append(listWrap);
  const monthPanel=document.createElement('section');monthPanel.className='power-month-panel';
  const monthHead=document.createElement('div');monthHead.className='power-list-heading';
- const mh=document.createElement('h3');mh.textContent='Monthly Cumulative Power Report';
+ const mh=document.createElement('h3');mh.textContent='Monthly Cumulative Power Report · MD MAX: '+powerFmt(currentProfile.maxMD)+' KVA';
  const monthCount=document.createElement('span');monthCount.textContent='Monthly Summary';monthHead.append(mh,monthCount);
  const monthAction=document.createElement('button');monthAction.type='button';monthAction.className='secondary-btn';monthAction.textContent='View Detailed Month';monthHead.append(monthAction);monthPanel.append(monthHead);
  const summary=document.createElement('div');summary.className='power-month-summary';monthPanel.append(summary);
@@ -780,7 +783,7 @@ function renderPowerReportList(root,mode='combined'){
     const row=document.createElement('tr');[powerDateLabel(record.date),powerFmt(record.dayUnits,2),powerFmt(record.dayGeneration,2)].forEach(v=>{const td=document.createElement('td');td.textContent=v;row.append(td)});
     const mdCell=document.createElement('td');const limit=Number(record.powerProfileSnapshot?.maxMD||record.maxMD||2350);const over=Number(record.mdRecorded||0)>limit;mdCell.textContent=powerFmt(record.mdRecorded,2)+' / '+powerFmt(limit,2)+' KVA'+(over?' · LIMIT EXCEEDED':'');if(over)mdCell.className='power-md-exceeded-text';row.append(mdCell);
     [powerFmt(record.dg750Units,2),powerFmt(record.dg180Units,2),powerFmt(record.totalDgUnits,2),powerFmt(record.dayDiesel,2)+' L'].forEach(v=>{const td=document.createElement('td');td.textContent=v;row.append(td)});
-    const action=document.createElement('td');const view=document.createElement('button');view.type='button';view.className='secondary-btn';view.textContent='View Day';view.onclick=()=>{root.innerHTML='';const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Power Reports';back.onclick=()=>{root.innerHTML='';renderPowerReportList(root,'combined');};root.append(back);renderPowerReportDetail(root,record);};action.append(view);row.append(action);body.append(row);
+    const action=document.createElement('td');const view=document.createElement('button');view.type='button';view.className='secondary-btn';view.textContent='View Day';view.onclick=()=>{detailBackHandler=()=>{root.innerHTML='';renderPowerReportList(root,'combined');};root.innerHTML='';const back=document.createElement('button');back.type='button';back.className='secondary-btn power-back-btn';back.textContent='← Back to Power Reports';back.onclick=()=>detailBackHandler();root.append(back);renderPowerReportDetail(root,record);};action.append(view);row.append(action);body.append(row);
    });
    table.append(body);wrap.append(table);tableMount.append(wrap);
   }
@@ -789,7 +792,7 @@ function renderPowerReportList(root,mode='combined'){
   monthAction.disabled=selected==='all';monthAction.textContent=selected==='all'?'Select a month to view details':'View Detailed Month';
   const latest=list[list.length-1],sum=k=>list.reduce((n,r)=>n+Number(r[k]||0),0);
   const run750=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg750Run),0)),run180=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg180Run),0));
-  const solarLimitTotal=list.reduce((n,r)=>n+Number(r.powerProfileSnapshot?.maxSolarGenerationUnits||r.maxSolarGenerationUnits||4000),0);
+  const solarLimitTotal=Number(powerProfileForRecord(latest).maxSolarGenerationUnits||readPowerProfile().maxSolarGenerationUnits);
   const solarPercent=solarLimitTotal?Number(latest.tillGeneration||0)/solarLimitTotal*100:0;
   const section=(headingText,subtitle,items)=>{
    const panel=document.createElement('section');panel.className='power-view-section power-month-section';const top=document.createElement('div');top.className='power-month-section-head';const h=document.createElement('h3');h.textContent=headingText;const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=subtitle;top.append(h,p);
@@ -816,7 +819,7 @@ function renderPowerReportList(root,mode='combined'){
   ]);
   note.textContent='Consolidated from '+list.length+' daily report(s) for '+monthName+'.';
  };
- monthAction.onclick=()=>{if(monthSelect.value!=='all'){root.innerHTML='';renderPowerMonthDetail(root,monthSelect.value,rows);}};
+ monthAction.onclick=()=>{if(monthSelect.value!=='all'){const chosenMonth=monthSelect.value;detailBackHandler=()=>{root.innerHTML='';renderPowerReportList(root,'combined');};root.innerHTML='';renderPowerMonthDetail(root,chosenMonth,rows);}};
  monthSelect.addEventListener('change',renderMonth);renderMonth();
 }
 function renderDailyReport(root){renderUnifiedDailyTable(root,true);}
@@ -912,6 +915,7 @@ function renderPowerReportsHub(root){renderPowerSectionHub(root);}
 
 
 function openDetail(title,desc){
+ detailBackHandler=()=>showDashboard();
  setActiveScreen(detailScreen);
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
