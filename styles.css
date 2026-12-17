@@ -599,6 +599,40 @@ main{padding-bottom:66px!important}
 #powerDashboardCard[hidden]{display:none!important}
 
 
+/* v62: compact two-row activity strip — date/time together, then three entry statuses */
+.report-activity-bar{
+ display:grid!important;
+ grid-template-columns:1.2fr 1.3fr repeat(3,minmax(0,1fr))!important;
+ align-items:stretch;gap:0!important;
+}
+.report-activity-top{display:contents!important}
+.report-activity-date,.report-activity-live,.report-activity-item{
+ min-width:0;justify-content:center;padding:4px 8px!important;
+}
+.report-activity-date{border-right:1px solid #dcebea}
+.report-activity-live,.report-activity-item{border-left:1px solid #dcebea}
+.report-activity-item{gap:4px}
+.report-activity-date strong,.report-activity-time,.report-live-time{
+ white-space:nowrap!important;font-variant-numeric:tabular-nums;
+}
+.report-activity-state{white-space:nowrap}
+@media(max-width:600px){
+ .report-activity-bar{
+  grid-template-columns:1.2fr 1.3fr repeat(3,minmax(0,1fr))!important;
+  gap:0!important;padding:8px 4px!important;
+ }
+ .report-activity-date,.report-activity-live,.report-activity-item{padding:4px 3px!important}
+ .report-activity-label{font-size:clamp(7px,2vw,9px)!important;letter-spacing:.15px!important}
+ .report-activity-date strong,.report-activity-time{font-size:clamp(9px,2.7vw,12px)!important}
+ .report-live-time{font-size:clamp(7px,2vw,9px)!important;white-space:nowrap!important}
+ .report-activity-state{font-size:clamp(6.5px,1.8vw,8px)!important;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:360px){
+ .report-activity-bar{padding-left:2px!important;padding-right:2px!important}
+ .report-activity-date,.report-activity-live,.report-activity-item{padding-left:2px!important;padding-right:2px!important}
+ .report-activity-label{letter-spacing:0!important}
+}
+
 /* v60: clean, scan-friendly monthly power report */
 .power-month-panel{padding:clamp(14px,2.2vw,22px);border-radius:18px}
 .power-month-panel>.power-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
