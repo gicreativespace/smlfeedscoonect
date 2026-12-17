@@ -696,3 +696,31 @@ main{padding-bottom:66px!important}
   #roleScreen .role-panel{padding:18px 22px!important}
   #roleScreen .role-card{min-height:128px!important}
 }
+
+
+/* Final login-screen fit: reduce oversized whitespace and keep footer visible */
+@media(min-width:721px){
+ .app-shell{min-height:100vh!important;display:flex!important;flex-direction:column!important}
+ .app-shell>main{flex:1 1 auto!important;min-height:0!important;padding:8px 0 6px!important}
+ #roleScreen.screen{min-height:0!important;padding:4px 0 8px!important}
+ #roleScreen .welcome{margin:0 0 9px!important}
+ #roleScreen .welcome .eyebrow{font-size:9px!important;margin-bottom:3px!important}
+ #roleScreen .welcome h1{font-size:clamp(24px,3vw,31px)!important;margin:0 0 4px!important}
+ #roleScreen .welcome>p:last-child{font-size:12px!important}
+ #roleScreen .role-panel{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px 12px!important;padding:13px 18px!important;border-radius:18px!important}
+ #roleScreen .panel-heading{margin:0 0 2px!important}
+ #roleScreen .panel-heading h2{font-size:17px!important}
+ #roleScreen .panel-heading .small{font-size:10px!important}
+ #roleScreen .section-group-heading{margin:0!important}
+ #roleScreen .section-group-heading>span,#roleScreen .section-group-heading small{font-size:9px!important}
+ #roleScreen .role-card{min-height:88px!important;height:88px!important;padding:10px 12px!important;gap:4px!important;border-radius:13px!important}
+ #roleScreen .role-icon{width:27px!important;height:27px!important;font-size:16px!important}
+ #roleScreen .role-card b{font-size:13px!important}
+ #roleScreen .role-card small{font-size:10px!important}
+ .app-shell>.app-footer{min-height:42px!important;height:42px!important;padding:4px 8px!important;margin-top:auto!important}
+}
+@media(max-width:720px){
+ .app-shell>main{flex:1 1 auto!important;min-height:0!important}
+ #roleScreen .role-panel{gap:6px 8px!important}
+ #roleScreen .role-card{min-height:78px!important;height:78px!important}
+}
