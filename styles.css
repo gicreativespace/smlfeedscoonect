@@ -299,3 +299,82 @@ body.gi-modal-open{overflow:hidden}
  .brand-logo{width:38px;height:38px}.brand-name{font-size:11px}.brand-sub{font-size:9px}
  .header-credit{max-width:46%}.header-credit span{font-size:9px}.header-credit small{font-size:7px}
 }
+
+
+/* Refined light GI popup and centered signature */
+.app-footer{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center}
+.footer-credit{align-items:center;text-align:center;padding:4px 12px}
+.footer-credit span{font-size:13px;letter-spacing:.15px;color:#087D99}
+.footer-credit small{font-size:10px;color:#78939A}
+.footer-product{font-size:9px;color:#91A8AE;text-align:center;font-weight:700}
+.gi-modal-backdrop{background:rgba(224,245,247,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.gi-modal{width:min(410px,100%);padding:34px 30px 30px;border:1px solid #D8EEF1;border-radius:26px;background:linear-gradient(155deg,#FFFFFF 0%,#F2FBFC 54%,#E8F7F8 100%);box-shadow:0 24px 70px rgba(8,91,112,.18);color:#174D5A}
+.gi-modal-close{border-color:#D9ECEF;background:#F8FDFE;color:#52747D}
+.gi-logo-mark{width:96px;height:96px;margin:2px auto 16px;border:2px solid #B9E4E9;border-radius:26px;background:linear-gradient(145deg,#E8FAFC,#C8EDF2);color:#087D99;font-size:42px;box-shadow:0 9px 24px rgba(8,125,153,.12),inset 0 0 0 5px rgba(255,255,255,.72)}
+.gi-modal h2{color:#15596A}
+.gi-modal h3{color:#20A9C1}
+.gi-initiative{color:#78939A}
+.gi-modal-rule{background:linear-gradient(90deg,transparent,#C5E5E9,transparent)}
+.gi-contact-title{color:#15596A}
+.gi-contact-copy{color:#6B858D}
+.gi-whatsapp-btn{background:linear-gradient(135deg,#39B982,#62CFA0);box-shadow:0 8px 18px rgba(45,174,119,.16)}
+.gi-whatsapp-btn:hover{filter:brightness(1.02)}
+@media(max-width:720px){
+ .app-footer{min-height:70px;padding:6px 8px;gap:1px}
+ .footer-credit span{font-size:11px}.footer-credit small{font-size:9px}.footer-product{font-size:8px}
+ .gi-modal{padding:30px 22px 24px}
+}
+
+/* One-screen section chooser: compact, responsive cards */
+#roleScreen.screen{padding-top:12px;padding-bottom:12px;min-height:0}
+#roleScreen .welcome{margin:0 0 12px}
+#roleScreen .welcome .eyebrow{font-size:9px;margin-bottom:3px;letter-spacing:1.6px}
+#roleScreen .welcome h1{font-size:clamp(22px,3vw,30px);margin-bottom:4px}
+#roleScreen .welcome>p:last-child{font-size:12px}
+#roleScreen .role-panel{padding:16px 20px}
+#roleScreen .panel-heading{margin-bottom:12px}
+#roleScreen .panel-heading h2{font-size:17px}
+#roleScreen .panel-heading .small{font-size:10px}
+#roleScreen .dev-pill{padding:6px 9px;font-size:9px}
+#roleScreen .section-role-group{margin-top:10px}
+#roleScreen .section-group-heading{margin-bottom:7px}
+#roleScreen .section-group-heading>span{font-size:9px;letter-spacing:1.2px}
+#roleScreen .section-group-heading small{font-size:9px}
+#roleScreen .leadership-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#roleScreen #roleGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#roleScreen .role-grid{gap:10px}
+#roleScreen .role-card{min-height:94px;padding:11px 13px;gap:4px;border-radius:14px}
+#roleScreen .role-icon{width:27px;height:27px;border-radius:9px;font-size:16px}
+#roleScreen .role-card b{font-size:13px}
+#roleScreen .role-card small{font-size:10px;line-height:1.25}
+@media(max-width:720px){
+ main{padding-top:80px;padding-bottom:78px}
+ #roleScreen.screen{padding-top:8px;padding-bottom:8px}
+ #roleScreen .welcome{margin-bottom:8px}
+ #roleScreen .welcome h1{font-size:22px}
+ #roleScreen .welcome>p:last-child{font-size:11px}
+ #roleScreen .role-panel{padding:12px}
+ #roleScreen .panel-heading{margin-bottom:8px;flex-direction:row;align-items:center}
+ #roleScreen .dev-pill{font-size:8px;padding:5px 7px}
+ #roleScreen .section-role-group{margin-top:7px}
+ #roleScreen .section-group-heading{margin-bottom:5px}
+ #roleScreen #roleGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #roleScreen .role-grid{gap:7px}
+ #roleScreen .role-card{min-height:68px;padding:8px 10px;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:8px;row-gap:1px}
+ #roleScreen .role-icon{grid-row:1 / span 2;width:27px;height:27px}
+ #roleScreen .role-card b{font-size:12px;line-height:1.1}
+ #roleScreen .role-card small{grid-column:2;font-size:9px;line-height:1.15}
+}
+@media(max-width:390px){
+ #roleScreen .role-panel{padding:10px}
+ #roleScreen .role-card{min-height:62px;padding:7px 8px;column-gap:6px}
+ #roleScreen .role-card b{font-size:11px}
+ #roleScreen .role-card small{font-size:8px}
+}
+@media(max-height:740px) and (max-width:720px){
+ main{padding-top:76px;padding-bottom:72px}
+ #roleScreen .welcome{margin-bottom:5px}
+ #roleScreen .welcome h1{font-size:20px}
+ #roleScreen .role-card{min-height:58px;padding:6px 8px}
+ #roleScreen .section-role-group{margin-top:5px}
+}
