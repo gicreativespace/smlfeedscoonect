@@ -337,10 +337,10 @@ function renderUnifiedDailyTable(root,forceView=false){
  const managerProduction=!forceView&&role==='Manager';
  const legacyUnit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'';
  const employeeName=selectedPath.includes('General Incharge')?(selectedPath[2]||''):(shiftProduction?(selectedPath[2]||''):(managerProduction?'Manager':''));
+ const production=shiftProduction||generalProduction||managerProduction;
  const assignment=window.sfcProductionAssignment&&window.sfcProductionAssignment.date===dayKey?window.sfcProductionAssignment:{date:dayKey,unit:'',shift:''};
  const unit=production?assignment.unit:legacyUnit;
  const selectedShift=production?assignment.shift:(selectedPath.find(x=>/^Shift [123]$/.test(x))||'');
- const production=shiftProduction||generalProduction||managerProduction;
  const editable=godown||salesMode||production;
  makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
  if(forceView&&['Godown','Sales','Shift Incharge','General Incharge','Manager'].includes(role)){
