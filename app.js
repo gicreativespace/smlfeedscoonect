@@ -10,12 +10,12 @@ document.getElementById('todayDate').textContent=today;
 
 const workspaceByRole={
  Management:[['Final Daily Report','View approved production, stock and sales summary','▥'],['Power Report','Electrical daily power summary','ϟ'],['Department Overview','View department status','◫']],
- Manager:[['Approval Desk','Review consolidated production and approval status','✓'],['Power Report','View Electrical daily report','ϟ']],
- 'General Incharge':[['Production Reports','Shift-wise reports and consolidated production','▦'],['Power Report','View Electrical report','ϟ'],['Corrections','Review returned entries and corrections','↻']],
- 'Shift Incharge':[['My Shift Report','Review and submit shift report','▤'],['Daily Report','View shared daily report','▥'],['Power Report','View Electrical report','ϟ']],
+ Manager:[['Production Approval','Review consolidated production and approval status','✓'],['Power Report','View Electrical daily report','ϟ']],
+ 'General Incharge':[['Shift Report','Shift-wise reports and consolidated production','▦'],['Power Report','View Electrical report','ϟ'],['Corrections','Review returned entries and corrections','↻']],
+ 'Shift Incharge':[['My Shift Report','Review and submit shift report','▤'],['Power Report','View Electrical report','ϟ']],
  Electrical:[['Power Report Entry','Enter APEPDCL, Solar and DG readings','ϟ'],['Submitted Power Reports','View previous submissions','▤']],
- Godown:[['Daily Report','View shared daily report','▥']],
- Sales:[['Daily Report','View shared daily report and daily totals','▥']]
+ Godown:[],
+ Sales:[]
 };
 const feedData={
  Vannamei:{items:['1C','2C','2P','3S','3SP','3P','4S','4M'],columns:['Unit 1 Opening','Unit 2 Opening','Unit 1 Production','Unit 2 Production','Unit 3 Production','Sale','Closing'],production:[2,3,4]},
@@ -36,7 +36,7 @@ function showDashboard(){
  const homeEntry=document.getElementById('homeEntryPanel');if(homeEntry){homeEntry.innerHTML='';const canEnter=['Godown','Sales','Shift Incharge'].includes(role);homeEntry.hidden=!canEnter;if(canEnter)renderUnifiedDailyTable(homeEntry,false);}
  const homeReport=document.getElementById('homeDayReport');if(homeReport){homeReport.innerHTML='';renderUnifiedDailyTable(homeReport,true);}
  updateDashboardSummary();
- workspaceGrid.innerHTML='';
+ const workspaceHeading=document.getElementById('workspaceSectionTitle');workspaceGrid.innerHTML='';workspaceGrid.hidden=!(workspaceByRole[role]||[]).length;if(workspaceHeading)workspaceHeading.hidden=workspaceGrid.hidden;
  (workspaceByRole[role]||[]).forEach(([title,desc,icon])=>{
   const btn=document.createElement('button');btn.className='workspace-card';
   const ic=document.createElement('span');ic.className='tile-icon';ic.textContent=icon;
@@ -282,9 +282,9 @@ function openDetail(title,desc){
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
  if(['Production Entry','Stock Entry','Sales Entry','Daily Report','Final Daily Report'].includes(title)){renderUnifiedDailyTable(content,title==='Daily Report'||title==='Final Daily Report');return;}
- if(title==='Production Reports'){renderShiftReports(content);return;}
+ if(title==='Production Reports'||title==='Shift Report'){renderShiftReports(content);return;}
  if(title==='My Shift Report'){renderMyShiftReports(content);return;}
- if(title==='Approval Desk'){renderManagerApproval(content);return;}
+ if(title==='Approval Desk'||title==='Production Approval'){renderManagerApproval(content);return;}
  const box=document.createElement('div');box.className='placeholder';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent='This section is part of the development preview. Its detailed workflow will be added after the remaining report fields are confirmed.';box.append(h,p);content.append(box);
 }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
