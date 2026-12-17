@@ -847,3 +847,67 @@ main{padding-bottom:66px!important}
  #roleScreen .role-icon{width:25px!important;height:25px!important}
  .app-shell>.app-footer{flex-basis:38px!important;height:38px!important;min-height:38px!important}
 }
+
+
+/* v43: mobile login is a single six-card viewport grid */
+@media(max-width:720px){
+ html,body{width:100%;height:100%;min-height:100%;margin:0}
+ body:has(#roleScreen:not([hidden])){overflow:hidden!important}
+ body:has(#roleScreen:not([hidden])) .app-shell{
+  width:100%;height:100vh;height:100dvh;min-height:0!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+ }
+ body:has(#roleScreen:not([hidden])) .topbar{flex:0 0 auto!important}
+ body:has(#roleScreen:not([hidden])) main{
+  flex:1 1 0!important;min-height:0!important;overflow:hidden!important;
+  display:flex!important;padding:4px 12px!important;
+ }
+ #roleScreen.screen{
+  flex:1 1 0!important;min-height:0!important;height:100%!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+  padding:2px 0!important;
+ }
+ #roleScreen .welcome{flex:0 0 auto!important;margin:0 0 5px!important}
+ #roleScreen .welcome .eyebrow{font-size:8px!important;margin:0 0 2px!important}
+ #roleScreen .welcome h1{font-size:clamp(19px,5vw,25px)!important;line-height:1.08!important;margin:0 0 2px!important}
+ #roleScreen .welcome>p:last-child{font-size:9px!important;line-height:1.15!important;margin:0!important}
+ #roleScreen .role-panel{
+  flex:1 1 0!important;min-height:0!important;width:100%!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:auto repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;padding:9px!important;
+ }
+ #roleScreen .panel-heading{grid-column:1/-1!important;margin:0!important;min-height:25px!important}
+ #roleScreen .panel-heading h2{font-size:14px!important;line-height:1.1!important;margin:0!important}
+ #roleScreen .panel-heading .small{font-size:8px!important;margin:1px 0 0!important}
+ #roleScreen .dev-pill{font-size:7px!important;padding:4px 6px!important}
+ #roleScreen .section-role-group{display:contents!important}
+ #roleScreen .section-group-heading{display:none!important}
+ #roleScreen .leadership-grid,#roleScreen #roleGrid{display:contents!important}
+ #roleScreen .role-card{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  height:100%!important;min-height:0!important;max-height:none!important;
+  padding:8px!important;gap:4px!important;border-radius:12px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+ }
+ #roleScreen .role-icon{width:clamp(25px,7vw,34px)!important;height:clamp(25px,7vw,34px)!important;font-size:17px!important}
+ #roleScreen .role-card b{font-size:clamp(11px,3.2vw,14px)!important;line-height:1.12!important}
+ #roleScreen .role-card small{font-size:clamp(8px,2.5vw,10px)!important;line-height:1.15!important}
+ #roleScreen #subRoleArea{grid-column:1/-1!important}
+ body:has(#roleScreen:not([hidden])) .app-shell>.app-footer{
+  flex:0 0 38px!important;height:38px!important;min-height:38px!important;
+  box-sizing:border-box!important;margin:0 12px!important;padding:3px 6px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+ }
+}
+@media(max-width:720px) and (max-height:620px){
+ #roleScreen .welcome h1{font-size:18px!important}
+ #roleScreen .welcome{margin-bottom:3px!important}
+ #roleScreen .role-panel{gap:4px!important;padding:6px!important}
+ #roleScreen .panel-heading{min-height:21px!important}
+ #roleScreen .role-card{padding:5px!important;gap:2px!important}
+ #roleScreen .role-icon{width:22px!important;height:22px!important}
+ body:has(#roleScreen:not([hidden])) .app-shell>.app-footer{flex-basis:32px!important;height:32px!important;min-height:32px!important}
+}
