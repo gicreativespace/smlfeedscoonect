@@ -602,9 +602,9 @@ function renderPowerReportDetail(root,record){
 }
 function downloadPowerMonthExcel(month,records){
  const monthDate=new Date(month+'-01T00:00:00');const monthName=new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'}).format(monthDate).toUpperCase();
- const headers=['Date','A Shift Units','B Shift Units','C Shift Units','Day units consumption','Till-date units consumption','MD Recorded (Max 2350KVA)','Power cut time','Day generation','% generation','Till-date generation','750KVA runtime','750KVA units','750KVA diesel','180KVA runtime','180KVA units','180KVA diesel','Total DG units','Day diesel','Till-date diesel'];
+ const headers=['Date','Day units consumption','Till-date units consumption','MD Recorded (Max 2350KVA)','Power cut time','Day generation','% generation','Till-date generation','750KVA runtime','750KVA units','750KVA diesel','180KVA runtime','180KVA units','180KVA diesel','Total DG units','Day diesel','Till-date diesel'];
  const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- const data=records.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[powerDateLabel(r.date),r.aShift,r.bShift,r.cShift,r.dayUnits,r.tillUnits,r.mdRecorded,r.powerCutTime,r.dayGeneration,r.generationPercent,r.tillGeneration,r.dg750Run,r.dg750Units,r.dg750Diesel,r.dg180Run,r.dg180Units,r.dg180Diesel,r.totalDgUnits,r.dayDiesel,r.tillDiesel]);
+ const data=records.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[powerDateLabel(r.date),r.dayUnits,r.tillUnits,r.mdRecorded,r.powerCutTime,r.dayGeneration,r.generationPercent,r.tillGeneration,r.dg750Run,r.dg750Units,r.dg750Diesel,r.dg180Run,r.dg180Units,r.dg180Diesel,r.totalDgUnits,r.dayDiesel,r.tillDiesel]);
  const htmlDoc='<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif}table{border-collapse:collapse;font-size:10pt}th,td{border:1px solid #6d8790;padding:7px 9px;text-align:center;white-space:nowrap}th{background:#087D99;color:#fff;font-weight:bold}.report-title{background:#DDF3F6;color:#15596A;font-size:16pt;font-weight:bold;text-align:center}.date-col{background:#F0FAFC;font-weight:bold}</style></head><body><table><tr><th class="report-title" colspan="20">'+monthName+' POWER REPORT</th></tr><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+data.map(row=>'<tr>'+row.map((v,i)=>'<td'+(i===0?' class="date-col"':'')+'>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></body></html>';
  const blob=new Blob(['\ufeff',htmlDoc],{type:'application/vnd.ms-excel;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=monthName.toLowerCase().replace(/ /g,'-')+'-power-report.xls';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
@@ -668,25 +668,42 @@ function renderPowerReportList(root,mode='daily'){
   const run180=minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.dg180Run),0));
   summary.innerHTML='';
   if(!m||!list.length){const empty=document.createElement('p');empty.className='report-update-empty';empty.textContent='No daily reports submitted for this month.';summary.append(empty);note.textContent='Monthly summary will appear after daily reports are submitted.';return;}
-  [
-   ['Reports Submitted',list.length,'Days'],
-   ['APEPDCL Units',sum('dayUnits'),'Units'],
-   ['Solar Generation',sum('dayGeneration'),'Units'],
-   ['Solar Generation %',sum('dayGeneration')/4000*100,'%'],
-   ['750 KVA DG Run Time',run750,'HH:MM'],
-   ['750 KVA DG Units',sum('dg750Units'),'Units'],
-   ['750 KVA DG Diesel',sum('dg750Diesel'),'L'],
-   ['180 KVA DG Run Time',run180,'HH:MM'],
-   ['180 KVA DG Units',sum('dg180Units'),'Units'],
-   ['180 KVA DG Diesel',sum('dg180Diesel'),'L'],
-   ['Total DG Units',sum('totalDgUnits'),'Units'],
-   ['Diesel Consumption',sum('dayDiesel'),'L']
-  ].forEach(([label,value,unit])=>{
-   const card=document.createElement('div');card.className='power-month-stat';
-   const l=document.createElement('span');l.textContent=label;
-   const v=document.createElement('b');v.textContent=typeof value==='string'?value:powerFmt(value,2);
-   const u=document.createElement('small');u.textContent=unit;card.append(l,v,u);summary.append(card);
-  });
+  const latest=list[list.length-1];
+  const section=(heading,subtitle,items)=>{
+   const panel=document.createElement('section');panel.className='power-view-section';
+   const h=document.createElement('h3');h.textContent=heading;
+   const p=document.createElement('p');p.className='power-view-subtitle';p.textContent=subtitle;
+   const grid=document.createElement('div');grid.className='power-view-grid';
+   items.forEach(([label,value,unit=''])=>{
+    const item=document.createElement('div');item.className='power-view-item';
+    const name=document.createElement('span');name.textContent=label;
+    const val=document.createElement('b');val.textContent=(typeof value==='number'?powerFmt(value,2):value)+(unit?' '+unit:'');
+    item.append(name,val);grid.append(item);
+   });
+   panel.append(h,p,grid);summary.append(panel);
+  };
+  const reportCount=document.createElement('div');reportCount.className='power-month-stat';
+  reportCount.innerHTML='<span>Reports Submitted</span><b>'+list.length+'</b><small>Days</small>';summary.append(reportCount);
+  section('01 · APEPDCL','Monthly grid power summary',[
+   ['Day Units Consumption',sum('dayUnits'),'Units'],
+   ['Till Date Units Consumption',Number(latest.tillUnits||0),'Units'],
+   ['MD Recorded · Max 2350 KVA',Math.max(...list.map(r=>Number(r.mdRecorded||0))),'KVA'],
+   ['Power Cut Duration',minutesDuration(list.reduce((n,r)=>n+durationMinutes(r.powerCutTime),0)),'HH:MM']
+  ]);
+  section('02 · SOLAR','Monthly solar generation summary',[
+   ['Total Day Generation',sum('dayGeneration'),'Units'],
+   ['Generation %',sum('dayGeneration')/4000*100,'%'],
+   ['Till Date Generation',Number(latest.tillGeneration||0),'Units']
+  ]);
+  section('03 · 750 KVA DG','Monthly generator summary',[
+   ['Run Time',run750,'HH:MM'],['DG Units',sum('dg750Units'),'Units'],['Diesel Consumption',sum('dg750Diesel'),'L']
+  ]);
+  section('04 · 180 KVA DG','Monthly generator summary',[
+   ['Run Time',run180,'HH:MM'],['DG Units',sum('dg180Units'),'Units'],['Diesel Consumption',sum('dg180Diesel'),'L']
+  ]);
+  section('05 · TOTAL DG SUMMARY','Combined monthly DG totals',[
+   ['Total DG Units',sum('totalDgUnits'),'Units'],['Day Diesel Consumption',sum('dayDiesel'),'L']
+  ]);
   note.textContent='Consolidated from '+list.length+' submitted daily report(s). Use Download Excel to export this month.';
  };
  monthSelect.addEventListener('change',renderMonth);
