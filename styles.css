@@ -1721,3 +1721,17 @@ td,th{font-size:14px}
  .power-report-nav-copy b{font-size:13px}
  .power-report-nav-copy small{font-size:10px}
 }
+
+/* v87: mobile Day Report activity layout; Power Section is unaffected. */
+@media(max-width:600px){
+ .report-activity-bar{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:10px!important}
+ .report-activity-top{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important}
+ .report-activity-date,.report-activity-live{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:3px!important;min-width:0!important;padding:8px 10px!important;border:1px solid #dcebea!important;border-radius:10px!important;background:#fff!important}
+ .report-activity-date{border-right:1px solid #dcebea!important}
+ .report-activity-date .report-activity-label,.report-activity-live .report-activity-label{font-size:9px!important;line-height:1.2!important;letter-spacing:.7px!important}
+ .report-activity-date strong,.report-activity-live strong{display:block!important;font-size:clamp(12px,3.5vw,15px)!important;line-height:1.25!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+ .report-activity-item{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:10px!important;row-gap:2px!important;width:100%!important;min-height:54px!important;padding:8px 11px!important;border:1px solid #dcebea!important;border-radius:10px!important;background:#fff!important}
+ .report-activity-item .report-activity-label{grid-column:1!important;grid-row:1!important;font-size:10px!important;letter-spacing:.7px!important}
+ .report-activity-item .report-activity-time{grid-column:1!important;grid-row:2!important;font-size:15px!important;line-height:1.2!important}
+ .report-activity-item .report-activity-state{grid-column:2!important;grid-row:1 / span 2!important;justify-self:end!important;align-self:center!important;font-size:10px!important;white-space:nowrap!important}
+}
