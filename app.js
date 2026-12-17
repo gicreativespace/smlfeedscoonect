@@ -439,6 +439,7 @@ function renderUnifiedDailyTable(root,forceView=false){
    if(!unit||!selectedShift){feedback.textContent='Please select both Unit and Shift before submitting.';return;}
    const values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===({ 'Unit 1':'u1','Unit 2':'u2','Unit 3':'u3'}[unit]+'Production'));values[item]=input&&input.value!==''?num(input.value):null;});
    saveRecord('sfc_production_samples',{date,feed:activeFeed,unit,shift:selectedShift,employee,entryType:'Production Entry',values,status:'submitted_to_general',submittedAt:stamp,updatedAt:stamp});
+   window.sfcProductionAssignment=null;
   }else if(generalProduction){
    ['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{
     const key='u'+(i+1)+'Production',values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===key);values[item]=input&&input.value!==''?num(input.value):null;});
