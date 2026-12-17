@@ -32,7 +32,7 @@ const workspaceByRole={
  Manager:[['Production Updates','View live production entries and update activity','✓'],['Production Reports','View production reports','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
  'General Incharge':[['Shift Report','Review all Unit & Shift production reports','▥'],['Production Reports','View production reports','▤'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Corrections','Review returned entries and corrections','↻']],
  'Shift Incharge':[['My Shift Report','View your Unit & Shift production reports','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
- Electrical:[['Daily Power Report Entry','Submit today’s Electrical readings','ϟ'],['Power Reports','Daily and Monthly Power Reports','ϟ']],
+ Electrical:[['Power Section','Daily Power Report Entry, Power Reports and SML Profile','ϟ']],
  Godown:[['Opening Stock Update','Update day-wise opening stock','＋']],
  Sales:[['Day-wise Stock Update','Update daily sales quantities in the stock report','↻']]
 };
@@ -710,6 +710,7 @@ function renderPowerReportList(root,mode='combined'){
   const selected=monthSelect.value;
   const list=rows.filter(x=>selected==='all'||monthKey(x.date)===selected).sort((a,b)=>a.date.localeCompare(b.date));
   const monthName=selected==='all'?'All Months':new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(selected+'-01T00:00:00'));
+  const reportProfile=list.length?powerProfileForRecord(list[0]):readPowerProfile();profileInfo.textContent='APEPDCL Service Number: '+(reportProfile.serviceNumber||'Not set')+' · Solar Plant: '+(reportProfile.solarPlantName||'Not set')+' · Capacity: '+(reportProfile.solarPlantCapacityMW||'Not set')+' MW · Maximum MD: '+powerFmt(reportProfile.maxMD)+' KVA · Maximum Solar Generation: '+powerFmt(reportProfile.maxSolarGenerationUnits)+' Units';
   summary.innerHTML='';
   const sum=k=>list.reduce((total,r)=>total+Number(r[k]||0),0);
   if(!list.length){
@@ -866,7 +867,7 @@ function openDetail(title,desc){
  setActiveScreen(detailScreen);
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
- if(title==='Power Reports'){renderPowerSectionHub(content);return;}
+ if(title==='Power Reports'||title==='Power Section'){renderPowerSectionHub(content);return;}
  if(title==='Monthly Reports File'){renderMonthlyFile(content);return;}
  if(title==='Production Reports'||title==='Production Updates'){renderShiftReports(content);return;}
  if(title==='My Shift Report'){renderMyShiftReports(content);return;}
