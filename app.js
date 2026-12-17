@@ -791,17 +791,7 @@ function renderMonthlyFile(root){
 function renderPowerReportsHub(root){
  renderPowerReportList(root,'combined');
 }
- const grid=document.createElement('div');grid.className='workspace-grid';
- [['Daily Power Reports','View submitted day-wise reports','▤','daily'],['Monthly Power Reports','View monthly consolidated summaries','▥','monthly']].forEach(([title,desc,icon,period])=>{
-  const card=document.createElement('button');card.type='button';card.className='workspace-card';
-  const ic=document.createElement('span');ic.className='tile-icon';ic.textContent=icon;
-  const name=document.createElement('b');name.textContent=title;
-  const detail=document.createElement('span');detail.textContent=desc;
-  card.append(ic,name,detail);card.addEventListener('click',()=>{root.innerHTML='';renderPowerReportList(root,period);});
-  grid.append(card);
- });
- root.append(grid);
-}
+
 function openDetail(title,desc){
  dashboardScreen.hidden=true;detailScreen.hidden=false;
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
