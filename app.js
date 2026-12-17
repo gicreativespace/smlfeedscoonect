@@ -187,8 +187,10 @@ function openDetail(title,desc){
  dashboardScreen.hidden=true;detailScreen.hidden=false;
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
- if(title==='Production Entry'){renderProductionEntry(content,title);return;}\n if(title==='Production Reports'){renderShiftReports(content);return;}\n if(title==='My Shift Report'){renderMyShiftReports(content);return;}\n if(title==='Approval Desk'){renderManagerApproval(content);return;}
- if(title==='Production Reports'){renderDailyReport(content);return;}
+ if(title==='Production Entry'){renderProductionEntry(content,title);return;}
+ if(title==='Production Reports'){renderShiftReports(content);return;}
+ if(title==='My Shift Report'){renderMyShiftReports(content);return;}
+ if(title==='Approval Desk'){renderManagerApproval(content);return;}
  if(title==='Stock Entry'){renderStockEntry(content);return;}
  if(title==='Sales Entry'){renderSalesEntry(content);return;}
  if(['Daily Report','Final Daily Report'].includes(title)){renderDailyReport(content);return;}
