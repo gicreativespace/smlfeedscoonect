@@ -27,10 +27,10 @@ const saveRecord=(key,record)=>{const rows=readRecords(key);rows.push({...record
 const updateRecord=(key,recordId,patch)=>{const rows=readRecords(key),i=rows.findIndex(x=>x.recordId===recordId);if(i<0)return false;rows[i]={...rows[i],...patch,updatedAt:new Date().toISOString()};localStorage.setItem(key,JSON.stringify(rows));return true;};
 const todayRows=key=>readRecords(key).filter(x=>x.date===dayKey);
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
-function showRole(){roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;const grid=document.getElementById('roleGrid');if(grid)grid.hidden=false;}
+function showRole(){roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;subRoleArea.innerHTML='';const grid=document.getElementById('roleGrid');if(grid)grid.hidden=false;document.querySelectorAll('.role-card').forEach(card=>card.disabled=false);}
 function showDashboard(){
  roleScreen.hidden=true;dashboardScreen.hidden=false;detailScreen.hidden=true;
- const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath[selectedPath.length-1];
+ const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath.includes('General Incharge')?'General Incharge':selectedPath[selectedPath.length-1];
  document.getElementById('dashboardTitle').textContent=role+' Dashboard';
  document.getElementById('rolePath').textContent=selectedPath.join('  ›  ');
  const homeEntry=document.getElementById('homeEntryPanel');if(homeEntry){homeEntry.remove();}
@@ -47,25 +47,48 @@ function showDashboard(){
 }
 function choiceButtons(items,onChoose){const row=document.createElement('div');row.className='choice-row';items.forEach(item=>{const b=document.createElement('button');b.className='choice-btn';b.textContent=item;b.onclick=()=>onChoose(item);row.appendChild(b)});return row;}
 function chooseRole(role){
- selectedPath=[role];subRoleArea.hidden=false;subRoleArea.innerHTML='';const grid=document.getElementById('roleGrid');if(grid)grid.hidden=role==='Incharges';
- if(role==='Incharges'){
-  subRoleArea.innerHTML='<h3>Incharges</h3><p class="muted small">Select your role to continue.</p>';
-  subRoleArea.appendChild(choiceButtons(['General Incharge','Shift Incharge'],type=>{
-   selectedPath=['Incharges',type];
-   if(type==='General Incharge'){finishRole();return;}
-   subRoleArea.innerHTML='<h3>Shift Incharge Details</h3><div class="field-grid"><div class="field"><label>Employee Name</label><input id="shiftEmployeeName" required placeholder="Enter your name"></div></div><h3 style="margin-top:16px">Select Unit</h3>';
-   subRoleArea.appendChild(choiceButtons(['Unit 1','Unit 2','Unit 3'],unit=>{
-    const employee=document.getElementById('shiftEmployeeName')?.value.trim()||'';
-    if(!employee){const field=document.getElementById('shiftEmployeeName');if(field){field.focus();field.reportValidity?.();}return;}
-    selectedPath=['Incharges','Shift Incharge',unit,employee];
-    subRoleArea.innerHTML='<h3>Select Shift</h3><p class="muted small">'+employee+' · '+unit+'</p>';
-    subRoleArea.appendChild(choiceButtons(['Shift 1','Shift 2','Shift 3'],shift=>{selectedPath=['Incharges','Shift Incharge',unit,shift,employee];finishRole()}));
-   }));
-  }));
- }else finishRole();
-}function finishRole(){localStorage.setItem('sfc_last_role',JSON.stringify(selectedPath));showDashboard();}
+ selectedPath=[role];
+ subRoleArea.hidden=false;
+ subRoleArea.innerHTML='';
+ const grid=document.getElementById('roleGrid');
+ if(role==='Production'){
+  if(grid)grid.hidden=true;
+  subRoleArea.innerHTML='<div class="subrole-topline"><span class="subrole-kicker">PRODUCTION DEPARTMENT</span><button type="button" class="subrole-back" id="backToSections">← All Sections</button></div><h3>Select Your Incharge Role</h3><p class="muted small">Choose your responsibility to continue.</p>';
+  document.getElementById('backToSections').onclick=()=>{subRoleArea.hidden=true;subRoleArea.innerHTML='';if(grid)grid.hidden=false;selectedPath=[];};
+  const cards=document.createElement('div');cards.className='production-role-grid';
+  [['General Incharge','All Units','Overall production monitoring'],['Shift Incharge','Assigned Unit & Shift','Shift-wise production entry']].forEach(([type,tagline,desc])=>{
+   const b=document.createElement('button');b.type='button';b.className='production-role-card';
+   b.innerHTML='<span class="production-role-icon">'+(type==='General Incharge'?'◉':'◈')+'</span><span class="production-role-copy"><b>'+type+'</b><small>'+tagline+'</small><em>'+desc+'</em></span><span class="production-role-arrow">→</span>';
+   b.onclick=()=>{
+    selectedPath=['Production',type];
+    if(type==='General Incharge'){
+     subRoleArea.innerHTML='<div class="subrole-topline"><span class="subrole-kicker">GENERAL INCHARGE</span><button type="button" class="subrole-back" id="backToProduction">← Back</button></div><h3>Welcome, General Incharge</h3><p class="muted small">Enter your employee name to open the production dashboard.</p><div class="field-grid production-name-field"><div class="field"><label>Employee Name</label><input id="generalEmployeeName" required placeholder="Enter your name"></div></div><button type="button" class="primary-btn production-continue" id="generalContinue">Continue to Dashboard →</button>';
+     document.getElementById('backToProduction').onclick=()=>chooseRole('Production');
+     document.getElementById('generalContinue').onclick=()=>{const name=document.getElementById('generalEmployeeName').value.trim();if(!name){document.getElementById('generalEmployeeName').focus();return;}selectedPath=['Production','General Incharge',name];finishRole();};
+     return;
+    }
+    subRoleArea.innerHTML='<div class="subrole-topline"><span class="subrole-kicker">SHIFT INCHARGE</span><button type="button" class="subrole-back" id="backToProduction">← Back</button></div><h3>Shift Incharge Details</h3><p class="muted small">Select your name, unit and shift.</p><div class="field-grid"><div class="field"><label>Employee Name</label><input id="shiftEmployeeName" required placeholder="Enter your name"></div></div><h3 class="select-unit-heading">Select Unit</h3>';
+    document.getElementById('backToProduction').onclick=()=>chooseRole('Production');
+    subRoleArea.appendChild(choiceButtons(['Unit 1','Unit 2','Unit 3'],unit=>{
+     const employee=document.getElementById('shiftEmployeeName')?.value.trim()||'';
+     if(!employee){const field=document.getElementById('shiftEmployeeName');if(field)field.focus();return;}
+     selectedPath=['Production','Shift Incharge',unit,employee];
+     subRoleArea.innerHTML='<div class="subrole-topline"><span class="subrole-kicker">SHIFT INCHARGE</span><button type="button" class="subrole-back" id="backToProduction">← Back</button></div><h3>Select Your Shift</h3><p class="muted small">'+employee+' · '+unit+'</p>';
+     document.getElementById('backToProduction').onclick=()=>chooseRole('Production');
+     subRoleArea.appendChild(choiceButtons(['Shift 1','Shift 2','Shift 3'],shift=>{selectedPath=['Production','Shift Incharge',unit,shift,employee];finishRole();}));
+    }));
+   };
+   cards.appendChild(b);
+  });
+  subRoleArea.appendChild(cards);
+  return;
+ }
+ if(grid)grid.hidden=false;
+ finishRole();
+}
+function finishRole(){localStorage.setItem('sfc_last_role',JSON.stringify(selectedPath));showDashboard();}
 document.querySelectorAll('.role-card').forEach(btn=>btn.addEventListener('click',()=>chooseRole(btn.dataset.role)));
-document.getElementById('changeRoleBtn').onclick=showRole;
+document.getElementById('changeRoleBtn').onclick=()=>{localStorage.removeItem('sfc_last_role');selectedPath=[];showRole();};
 const entryStatusToggle=document.getElementById('dashboardEntryStatusToggle');
 if(entryStatusToggle){
  entryStatusToggle.addEventListener('click',()=>{
@@ -275,9 +298,9 @@ function updateDashboardSummary(){
  }
 }
 function renderUnifiedDailyTable(root,forceView=false){
- const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':(selectedPath[selectedPath.length-1]||'Management');
+ const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath.includes('General Incharge')?'General Incharge':(selectedPath[selectedPath.length-1]||'Management');
  const unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'';
- const employeeName=selectedPath.length>4?selectedPath[4]:'';
+ const employeeName=selectedPath.includes('General Incharge')?(selectedPath[2]||''):(selectedPath.length>4?selectedPath[4]:'');
  const godown=!forceView&&role==='Godown',salesMode=!forceView&&role==='Sales';
  const shiftProduction=!forceView&&role==='Shift Incharge';
  const generalProduction=!forceView&&role==='General Incharge';
@@ -417,4 +440,4 @@ function openDetail(title,desc){
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const btn=document.getElementById('installBtn');btn.hidden=false;btn.onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();deferredPrompt=null;btn.hidden=true;};});
-try{const saved=JSON.parse(localStorage.getItem('sfc_last_role')||'null');if(Array.isArray(saved)&&saved.length){selectedPath=saved;showDashboard();}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem('sfc_last_role')||'null');if(Array.isArray(saved)&&saved.length){selectedPath=saved;showDashboard();}}catch(e){localStorage.removeItem('sfc_last_role');}
