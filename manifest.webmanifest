@@ -8,6 +8,11 @@
   "background_color": "#F4FCFD",
   "theme_color": "#087D99",
   "icons": [
-    {"src":"./assets/app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {
+      "src": "./assets/sandhya-logo.webp",
+      "sizes": "200x200",
+      "type": "image/webp",
+      "purpose": "any"
+    }
   ]
 }
