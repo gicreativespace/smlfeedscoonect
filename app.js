@@ -41,7 +41,7 @@ function showDashboard(){
  document.getElementById('rolePath').textContent=selectedPath.join('  ›  ');
  const homeEntry=document.getElementById('homeEntryPanel');if(homeEntry){homeEntry.remove();}
  const isElectrical=role==='Electrical';
- const powerCard=document.getElementById('powerDashboardCard');if(powerCard)powerCard.hidden=!isElectrical;
+ const powerCard=document.getElementById('powerDashboardCard');if(powerCard){powerCard.hidden=!isElectrical;powerCard.style.setProperty('display',isElectrical?'grid':'none','important');}
  updatePowerSubmissionStatus();updatePowerDashboardClock();
  const homeReportPanel=document.querySelector('.home-report-panel');
  if(homeReportPanel)homeReportPanel.hidden=isElectrical;
