@@ -136,3 +136,6 @@
   .summary-strip>.summary-card{min-height:96px;padding:14px 16px}
   .summary-strip>.entry-status-card{min-height:96px}
 }
+
+/* Clear production permissions in the shared Day Report */
+.entry-submit .qty-input{min-width:72px}.entry-submit .entry-form-heading span{color:var(--teal);font-weight:800}.feed-table thead th{white-space:normal;min-width:88px}.feed-table tbody td:has(.qty-input){background:#F3FBFC}
