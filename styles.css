@@ -1817,3 +1817,31 @@ td,th{font-size:14px}
  .report-activity-date,.report-activity-live{padding:6px!important}
  .report-activity-item{padding:6px 4px!important;min-height:56px!important}
 }
+
+
+/* v89: force Report Date and Live Time to stay side-by-side on mobile. */
+@media(max-width:600px){
+ .report-activity-top{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  gap:6px!important;
+ }
+ .report-activity-top>.report-activity-date,
+ .report-activity-top>.report-activity-live{
+  display:flex!important;
+  flex:1 1 0!important;
+  width:50%!important;
+  max-width:50%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+ }
+ .report-activity-date strong,
+ .report-activity-live strong{
+  white-space:nowrap!important;
+  font-size:clamp(10px,3vw,14px)!important;
+ }
+}
