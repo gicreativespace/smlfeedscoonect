@@ -1456,3 +1456,39 @@ main{padding-bottom:66px!important}
   line-height:1.25!important;
  }
 }
+
+
+/* v85: center the Select Your Section heading and supporting line on PC and mobile.
+   Keep the company pill, role cards, home layout, header, and footer unchanged. */
+#roleScreen .role-panel>.panel-heading{
+  position:relative!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+#roleScreen .role-panel>.panel-heading>div{
+  width:100%!important;
+  text-align:center!important;
+}
+#roleScreen .role-panel>.panel-heading h2,
+#roleScreen .role-panel>.panel-heading .small{
+  width:100%!important;
+  text-align:center!important;
+}
+#roleScreen .role-panel>.panel-heading .dev-pill{
+  position:absolute!important;
+  right:0!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+}
+@media(max-width:720px){
+  #roleScreen .role-panel>.panel-heading{
+    min-height:42px!important;
+    padding:0 4px!important;
+  }
+  #roleScreen .role-panel>.panel-heading>div{
+    padding:0 2px!important;
+  }
+  #roleScreen .role-panel>.panel-heading .dev-pill{
+    display:none!important;
+  }
+}
