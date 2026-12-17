@@ -1,4 +1,4 @@
-const CACHE='sandhya-feeds-connect-v9';
+const CACHE='sandhya-feeds-connect-v10';
 const FILES=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./assets/sandhya-logo.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
