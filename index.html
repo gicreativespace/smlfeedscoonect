@@ -62,9 +62,10 @@
         </div>
         <div class="summary-strip">
           <div class="summary-card"><span class="summary-label">Today</span><strong id="todayDate">—</strong><small>Daily operations</small></div>
-          <div class="summary-card"><span class="summary-label">Report status</span><strong class="status-text">Development</strong><small>Sample workspace</small></div>
-          <div class="summary-card"><span class="summary-label">Last updated</span><strong>Not submitted</strong><small>Waiting for entry</small></div>
+          <div class="summary-card"><span class="summary-label">Report status</span><strong class="status-text" id="dashboardReportStatus">Awaiting entries</strong><small>Approved production only in Day Report</small></div>
+          <div class="summary-card"><span class="summary-label">Last updated</span><strong id="dashboardLastUpdated">Not updated</strong><small id="dashboardLastUpdatedBy">No entries submitted yet</small></div>
         </div>
+        <div id="homeEntryPanel" class="home-entry-panel panel" hidden></div>
         <div class="home-report-panel panel"><div class="section-title"><div><h2>Day Report</h2><p class="muted small">Live daily summary · Approved production only</p></div></div><div id="homeDayReport"></div></div>
         <div class="section-title" style="margin-top:24px"><div><h2>Workspace</h2><p class="muted small">Your available actions.</p></div></div>
         <div id="workspaceGrid" class="workspace-grid"></div>
