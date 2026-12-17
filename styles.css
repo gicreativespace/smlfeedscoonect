@@ -412,3 +412,37 @@ main{padding-bottom:66px!important}
  .app-footer .footer-credit small{font-size:8px}
  main{padding-bottom:58px!important}
 }
+
+
+/* Desktop: let header and footer flow naturally with the page */
+@media(min-width:721px){
+  .topbar{
+    position:relative!important;
+    top:auto!important;left:auto!important;transform:none!important;
+    width:auto!important;height:82px!important;margin:0!important;
+    padding:0 22px!important;
+    background:transparent!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    box-shadow:none!important;border:0!important;
+    border-bottom:1px solid var(--line)!important;border-radius:0!important;
+  }
+  main{padding-top:24px!important;padding-bottom:24px!important;min-height:0!important}
+  .screen{min-height:0!important}
+  .app-footer{
+    position:static!important;left:auto!important;bottom:auto!important;transform:none!important;
+    width:auto!important;min-height:48px!important;height:auto!important;
+    margin:0!important;padding:8px 10px!important;
+    background:transparent!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    box-shadow:none!important;border:0!important;
+    border-top:1px solid var(--line)!important;border-radius:0!important;
+  }
+}
+/* Mobile: header and footer share the page background without white panels */
+@media(max-width:720px){
+  .topbar,.app-footer{
+    background:transparent!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    box-shadow:none!important;border-color:transparent!important;
+  }
+}
