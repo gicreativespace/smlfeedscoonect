@@ -338,9 +338,8 @@ function renderUnifiedDailyTable(root,forceView=false){
  const legacyUnit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'';
  const employeeName=selectedPath.includes('General Incharge')?(selectedPath[2]||''):(shiftProduction?(selectedPath[2]||''):(managerProduction?'Manager':''));
  const production=shiftProduction||generalProduction||managerProduction;
- const assignment=window.sfcProductionAssignment&&window.sfcProductionAssignment.date===dayKey?window.sfcProductionAssignment:{date:dayKey,unit:'',shift:''};
+ const assignment=window.sfcProductionAssignment&&window.sfcProductionAssignment.date===dayKey?window.sfcProductionAssignment:{date:dayKey,shift:''};
  const vannamei=activeFeed==='Vannamei';
- const unit=production?(vannamei?assignment.unit:'Monodon'):legacyUnit;
  const selectedShift=production?assignment.shift:(selectedPath.find(x=>/^Shift [123]$/.test(x))||'');
  const editable=godown||salesMode||production;
  makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
@@ -353,14 +352,11 @@ function renderUnifiedDailyTable(root,forceView=false){
  makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
  if(production){
   const assignmentPanel=document.createElement('section');assignmentPanel.className='production-assignment-panel';
-  assignmentPanel.innerHTML='<div class="production-assignment-heading"><b>Production Entry Selection</b><span>'+(vannamei?'First select Unit, then select Shift.':'Monodon has one combined Production column; select Shift to update it.')+'</span></div><div class="production-assignment-fields">'+(vannamei?'<label>Unit<select id="productionUnitSelect"><option value="">Select Unit</option><option>Unit 1</option><option>Unit 2</option><option>Unit 3</option></select></label>':'')+'<label>Shift<select id="productionShiftSelect" '+(vannamei?'disabled':'')+'><option value="">Select Shift</option><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select></label></div>';
+  assignmentPanel.innerHTML='<div class="production-assignment-heading"><b>Production Entry</b><span>'+(vannamei?'All three Unit production columns can be updated together.':'Monodon has one combined Production column.')+'</span></div><div class="production-assignment-fields"><label>Shift<select id="productionShiftSelect"><option value="">Select Shift</option><option value="A">Shift A</option><option value="B">Shift B</option><option value="C">Shift C</option></select></label></div>';
   root.append(assignmentPanel);
-  const unitSelect=assignmentPanel.querySelector('#productionUnitSelect'),shiftSelect=assignmentPanel.querySelector('#productionShiftSelect');
-  if(unitSelect){unitSelect.value=unit||'';shiftSelect.disabled=!unitSelect.value;unitSelect.addEventListener('change',()=>{window.sfcProductionAssignment={date:dayKey,unit:unitSelect.value,shift:''};root.innerHTML='';renderUnifiedDailyTable(root,forceView);});}
-  else shiftSelect.disabled=false;
-  shiftSelect.value=selectedShift||'';
-  shiftSelect.addEventListener('change',()=>{window.sfcProductionAssignment={date:dayKey,unit:vannamei?unitSelect.value:'Monodon',shift:shiftSelect.value};root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
-  if((vannamei&&!unit)||!selectedShift){const hint=document.createElement('p');hint.className='production-assignment-hint';hint.textContent=vannamei?(!unit?'Select Unit first.':'Now select Shift to enable Production entry.'):'Select Shift to enable the Monodon Production entry.';root.append(hint);}
+  const shiftSelect=assignmentPanel.querySelector('#productionShiftSelect');shiftSelect.value=selectedShift||'';
+  shiftSelect.addEventListener('change',()=>{window.sfcProductionAssignment={date:dayKey,shift:shiftSelect.value};root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
+  if(!selectedShift){const hint=document.createElement('p');hint.className='production-assignment-hint';hint.textContent='Select Shift to enable Production entry.';root.append(hint);}
  }
  const data=feedData[activeFeed],van=activeFeed==='Vannamei';
  const salesRows=factoryRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
@@ -381,7 +377,7 @@ function renderUnifiedDailyTable(root,forceView=false){
   const opening=getOpening(activeFeed,item),p=getProduction(activeFeed,item),sale=salesFor(item),tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;tr.append(th);
   if(van){cell(tr,opening.u1,godown,item,'u1Opening');cell(tr,opening.u2,godown,item,'u2Opening');}
   else cell(tr,opening.total,godown,item,'opening');
-  if(van){['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{const k='u'+(i+1),allowed=production&&!!unit&&!!selectedShift&&unit===u;cell(tr,allowed?'':p[k],allowed,item,k+'Production');});}
+  if(van){['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{const k='u'+(i+1),allowed=production&&!!selectedShift;cell(tr,allowed?'':p[k],allowed,item,k+'Production');});}
   else cell(tr,production&&!!selectedShift?'':p.total,production&&!!selectedShift,item,'totalProduction');
   cell(tr,sale,salesMode,item,'sale');
   const closing=document.createElement('td');closing.className='closing-value';closing.textContent=(opening.total+p.total-sale).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(closing);body.append(tr);
@@ -402,33 +398,36 @@ function renderUnifiedDailyTable(root,forceView=false){
  if(!editable){root.append(wrap);if(forceView)renderLastUpdated(root);const note=document.createElement('p');note.className='report-footnote';note.textContent='View only · All quantities are in MT.';root.append(note);return;}
  const form=document.createElement('form');form.className='entry-submit';
  form.innerHTML='';
- form.elements.entryDate.value=dayKey;form.elements.entryDate.readOnly=true;form.append(wrap);if(employeeName){form.elements.employee.value=employeeName;if(production)form.elements.employee.readOnly=true;}
+ form.append(wrap);
  const submit=document.createElement('button');submit.className='primary-btn';submit.type='submit';
  submit.textContent=godown?'Submit Opening Stock →':salesMode?'Submit Sales →':'Update Production →';
  const feedback=document.createElement('p');feedback.className='save-feedback';feedback.setAttribute('aria-live','polite');form.append(submit,feedback);
  form.onsubmit=e=>{
   e.preventDefault();if(!inputs.some(input=>input.value!=='')){feedback.textContent='Please enter at least one quantity.';return;}
-  const employee=form.elements.employee.value.trim(),date=form.elements.entryDate.value,stamp=new Date().toISOString();
+  const employee=employeeName||(localStorage.getItem('sfc_employee_'+role)||role),date=dayKey,stamp=new Date().toISOString();
   if(godown){
    const values={};data.items.forEach(item=>{values[item]=van?{u1:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u1Opening')?.value),u2:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u2Opening')?.value)}:{opening:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='opening')?.value)};});
    const old=factoryRows('sfc_stock_samples').filter(x=>x.feed===activeFeed).slice(-1)[0],record={date,feed:activeFeed,employee,entryType:'Opening Entry',values,submittedAt:stamp,updatedAt:stamp};if(old)updateRecord('sfc_stock_samples',old.recordId,record);else saveRecord('sfc_stock_samples',record);
   }else if(salesMode){
    data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);if(!input||input.value==='')return;const delta=num(input.value)-salesFor(item);if(Math.abs(delta)>0.000001)saveRecord('sfc_sales_samples',{date,feed:activeFeed,item,quantity:delta,employee,entryType:'Sale Entry',adjustment:true,submittedAt:stamp,updatedAt:stamp});});
   }else if(shiftProduction||generalProduction||managerProduction){
-   if((vannamei&&!unit)||!selectedShift){feedback.textContent=vannamei?'Please select Unit first and then Shift.':'Please select Shift before updating Monodon Production.';return;}
-   const key=vannamei?'u'+(['Unit 1','Unit 2','Unit 3'].indexOf(unit)+1)+'Production':'totalProduction',values={};
-   data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===key);values[item]=input&&input.value!==''?num(input.value):null;});
-   const recordUnit=vannamei?unit:'Monodon';
-   const existing=factoryRows('sfc_production_samples').find(x=>x.date===date&&x.feed===activeFeed&&x.unit===recordUnit&&x.shift===selectedShift&&x.employee===employee);
-   const record={date,feed:activeFeed,unit:recordUnit,shift:selectedShift,employee,entryType:'Production Entry',values,status:'approved',approvedAt:stamp,submittedAt:stamp,updatedAt:stamp};
-   if(existing)updateRecord('sfc_production_samples',existing.recordId,record);else saveRecord('sfc_production_samples',record);
+   if(!selectedShift){feedback.textContent='Please select Shift before updating Production.';return;}
+   const unitNames=vannamei?['Unit 1','Unit 2','Unit 3']:['Monodon'];
+   unitNames.forEach((recordUnit,index)=>{
+    const key=vannamei?'u'+(index+1)+'Production':'totalProduction',values={};
+    data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item&&x.dataset.key===key);values[item]=input&&input.value!==''?num(input.value):null;});
+    if(!Object.values(values).some(value=>value!==null))return;
+    const existing=factoryRows('sfc_production_samples').find(x=>x.date===date&&x.feed===activeFeed&&x.unit===recordUnit&&x.shift===selectedShift&&x.employee===employee);
+    const record={date,feed:activeFeed,unit:recordUnit,shift:selectedShift,employee,entryType:'Production Entry',values,status:'approved',approvedAt:stamp,submittedAt:stamp,updatedAt:stamp};
+    if(existing)updateRecord('sfc_production_samples',existing.recordId,record);else saveRecord('sfc_production_samples',record);
+   });
    window.sfcProductionAssignment=null;
   }
   showDashboard();updateDashboardSummary();
  };
  root.append(form);
  const note=document.createElement('p');note.className='report-footnote';
- note.textContent=godown?'Only Opening Stock columns are editable.':salesMode?'Only Sales quantities are editable.':production?(vannamei?'Select Unit first, then Shift. Only that Unit’s Production column is editable.':'Monodon uses one combined Production column. Select Shift and update the total directly.')+' Day Report updates immediately.':'';
+ note.textContent=godown?'Only Opening Stock columns are editable.':salesMode?'Only Sales quantities are editable.':production?(vannamei?'All Unit Production columns are editable together.':'Monodon has one combined Production column.')+' Day Report updates immediately.':'';
  root.append(note);
 }
 
