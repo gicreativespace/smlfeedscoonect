@@ -1139,3 +1139,33 @@ main{padding-bottom:66px!important}
  font-weight:1000!important;
  box-shadow:none!important;
 }
+
+
+/* Production entry: premium per-report Unit and Shift selector */
+.production-assignment-panel{
+ display:flex;flex-direction:column;gap:13px;
+ margin:14px 0 16px;padding:17px 18px;
+ border:1px solid #d7e9eb;border-radius:17px;
+ background:linear-gradient(145deg,#f3fbfb 0%,#ffffff 82%);
+ box-shadow:0 6px 20px rgba(10,87,101,.055);
+}
+.production-assignment-heading{display:flex;flex-direction:column;gap:4px}
+.production-assignment-heading b{font-size:15px;font-weight:850;color:#164e5a}
+.production-assignment-heading span{font-size:12px;line-height:1.45;color:#70888e}
+.production-assignment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.production-assignment-fields label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:800;letter-spacing:.35px;color:#527078}
+.production-assignment-fields select{
+ width:100%;min-height:46px;padding:0 12px;border:1px solid #cbdfe2;border-radius:11px;
+ background:#fff;color:#174e5a;font-size:14px;font-weight:750;outline:none;
+}
+.production-assignment-fields select:focus{border-color:#159e91;box-shadow:0 0 0 3px rgba(21,158,145,.12)}
+.production-assignment-hint{
+ margin:0 0 12px;padding:11px 13px;border-radius:11px;
+ background:#f1f7f8;color:#607c82;font-size:12px;line-height:1.5;
+}
+@media(max-width:520px){
+ .production-assignment-panel{padding:14px;border-radius:14px;gap:11px}
+ .production-assignment-fields{gap:8px}
+ .production-assignment-fields label{font-size:10px}
+ .production-assignment-fields select{min-height:44px;padding:0 9px;font-size:13px}
+}
