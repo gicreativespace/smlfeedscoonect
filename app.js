@@ -372,8 +372,8 @@ function renderUnifiedDailyTable(root,forceView=false){
   const opening=getOpening(activeFeed,item),p=getProduction(activeFeed,item),sale=salesFor(item),tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;tr.append(th);
   if(van){cell(tr,opening.u1,godown,item,'u1Opening');cell(tr,opening.u2,godown,item,'u2Opening');}
   else cell(tr,opening.total,godown,item,'opening');
-  if(van){['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{const k='u'+(i+1),allowed=production&&!!selectedShift;cell(tr,allowed?'':p[k],allowed,item,k+'Production');});}
-  else cell(tr,production&&!!selectedShift?'':p.total,production&&!!selectedShift,item,'totalProduction');
+  if(van){['Unit 1','Unit 2','Unit 3'].forEach((u,i)=>{const k='u'+(i+1),allowed=production&&!!selectedShift;cell(tr,p[k],allowed,item,k+'Production');});}
+  else cell(tr,p.total,production&&!!selectedShift,item,'totalProduction');
   cell(tr,sale,salesMode,item,'sale');
   const closing=document.createElement('td');closing.className='closing-value';closing.textContent=(opening.total+p.total-sale).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(closing);body.append(tr);
  });
