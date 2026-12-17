@@ -1272,3 +1272,53 @@ main{padding-bottom:66px!important}
  .topbar .brand-name{font-size:13px!important;letter-spacing:-.45px!important}
  .topbar .brand-sub{font-size:10px!important;letter-spacing:.1px!important}
 }
+
+
+/* v69: isolate the Production role picker from the mobile section chooser layout */
+#roleScreen.showing-subrole>.welcome{display:none!important}
+#roleScreen.showing-subrole .role-panel{
+ display:block!important;position:relative!important;
+ width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;
+ grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;
+ overflow:visible!important;transform:none!important;
+}
+#roleScreen.showing-subrole .role-panel>:not(#subRoleArea){
+ display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+#roleScreen.showing-subrole #subRoleArea{
+ display:block!important;visibility:visible!important;position:relative!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;grid-column:1/-1!important;grid-row:auto!important;
+ box-sizing:border-box!important;overflow:visible!important;
+}
+#roleScreen.showing-subrole .production-role-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ width:100%!important;min-width:0!important;gap:12px!important;
+}
+#roleScreen.showing-subrole .production-role-card{
+ min-width:0!important;width:100%!important;box-sizing:border-box!important;
+ transform:none!important;
+}
+@media(max-width:720px){
+ #roleScreen.showing-subrole.screen{
+  display:block!important;min-height:0!important;height:auto!important;
+  padding:12px 0 20px!important;overflow:visible!important;
+ }
+ #roleScreen.showing-subrole .role-panel{
+  display:block!important;width:100%!important;padding:14px!important;
+  margin:0!important;overflow:visible!important;
+ }
+ #roleScreen.showing-subrole #subRoleArea{
+  padding:14px!important;border-radius:16px!important;
+ }
+ #roleScreen.showing-subrole .production-role-grid{
+  grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+ }
+ #roleScreen.showing-subrole .production-role-card{
+  min-height:84px!important;padding:14px!important;
+ }
+ body:has(#roleScreen.showing-subrole){overflow:auto!important}
+ body:has(#roleScreen.showing-subrole) .app-shell{
+  height:auto!important;min-height:100dvh!important;overflow:visible!important;
+ }
+}
