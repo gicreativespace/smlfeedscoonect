@@ -704,7 +704,7 @@ function renderPowerReportDetail(root,record){
   group.fields.forEach(([key,baseLabel,type])=>{
    const label=key==='mdRecorded'?'MD Recorded (Max '+mdLimit+' KVA)':key==='generationPercent'?'Generation % (of '+powerFmt(savedProfile.maxSolarGenerationUnits)+' Units)':baseLabel;
    const item=document.createElement('div');item.className='power-view-item';const name=document.createElement('span');name.textContent=label;
-   const value=document.createElement('b');const v=viewRecord[key];value.textContent=(v===undefined||v===null||v==='')?'—':(type==='duration'?v:powerFmt(v,type==='percent'?2:0)+(type==='litres'?' L':type==='kva'?' KVA'));if(key==='mdRecorded'&&mdExceeded)value.classList.add('power-md-exceeded-text');item.append(name,value);grid.append(item);
+   const value=document.createElement('b');const v=viewRecord[key];value.textContent=(v===undefined||v===null||v==='')?'—':(type==='duration'?v:powerFmt(v,type==='percent'?2:0)+(type==='litres'?' L':(type==='kva'?' KVA':'')));if(key==='mdRecorded'&&mdExceeded)value.classList.add('power-md-exceeded-text');item.append(name,value);grid.append(item);
   });section.append(grid);root.append(section);
  });
  const running=document.createElement('section');running.className='power-view-section';const h=document.createElement('h3');h.textContent='Month Running Totals · Up to '+powerDateLabel(record.date);running.append(h);
