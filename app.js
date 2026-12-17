@@ -12,10 +12,10 @@ const workspaceByRole={
  Management:[['Final Daily Report','View approved production, stock and sales summary','▥'],['Power Report','Electrical daily power summary','ϟ'],['Department Overview','View department status','◫']],
  Manager:[['Approval Desk','Review consolidated production and approval status','✓'],['Power Report','View Electrical daily report','ϟ']],
  'General Incharge':[['Production Reports','Shift-wise reports and consolidated production','▦'],['Power Report','View Electrical report','ϟ'],['Corrections','Review returned entries and corrections','↻']],
- 'Shift Incharge':[['Production Entry','Enter item-wise production for assigned unit','＋'],['My Shift Report','Review and submit shift report','▤'],['Daily Report','View shared daily report','▥'],['Power Report','View Electrical report','ϟ']],
+ 'Shift Incharge':[['My Shift Report','Review and submit shift report','▤'],['Daily Report','View shared daily report','▥'],['Power Report','View Electrical report','ϟ']],
  Electrical:[['Power Report Entry','Enter APEPDCL, Solar and DG readings','ϟ'],['Submitted Power Reports','View previous submissions','▤']],
- Godown:[['Stock Entry','Enter opening stock for Unit 1 and Unit 2','＋'],['Daily Report','View shared daily report','▥']],
- Sales:[['Sales Entry','Record each sales transaction','＋'],['Daily Report','View shared daily report and daily totals','▥']]
+ Godown:[['Daily Report','View shared daily report','▥']],
+ Sales:[['Daily Report','View shared daily report and daily totals','▥']]
 };
 const feedData={
  Vannamei:{items:['1C','2C','2P','3S','3SP','3P','4S','4M'],columns:['Unit 1 Opening','Unit 2 Opening','Unit 1 Production','Unit 2 Production','Unit 3 Production','Sale','Closing'],production:[2,3,4]},
@@ -33,7 +33,9 @@ function showDashboard(){
  const role=selectedPath[selectedPath.length-1];
  document.getElementById('dashboardTitle').textContent=role+' Dashboard';
  document.getElementById('rolePath').textContent=selectedPath.join('  ›  ');
+ const homeEntry=document.getElementById('homeEntryPanel');if(homeEntry){homeEntry.innerHTML='';const canEnter=['Godown','Sales','Shift Incharge'].includes(role);homeEntry.hidden=!canEnter;if(canEnter)renderUnifiedDailyTable(homeEntry,false);}
  const homeReport=document.getElementById('homeDayReport');if(homeReport){homeReport.innerHTML='';renderUnifiedDailyTable(homeReport,true);}
+ updateDashboardSummary();
  workspaceGrid.innerHTML='';
  (workspaceByRole[role]||[]).forEach(([title,desc,icon])=>{
   const btn=document.createElement('button');btn.className='workspace-card';
@@ -170,47 +172,58 @@ function renderManagerApproval(root){
  ['Vannamei','Monodon'].forEach(feed=>{const list=approved.filter(x=>x.feed===feed);const p=document.createElement('p');p.className='muted small';p.textContent=feed+' · '+(list.length?'Approved ('+list.length+' shift entries)':'Not approved yet');status.append(p);});
  root.append(status);
 }
+function latestReportUpdate(){
+ const candidates=[];
+ todayRows('sfc_stock_samples').forEach(x=>candidates.push({at:x.updatedAt||x.submittedAt,by:x.employee||'Godown',kind:'Stock'}));
+ todayRows('sfc_sales_samples').forEach(x=>candidates.push({at:x.updatedAt||x.submittedAt,by:x.employee||'Sales',kind:'Sales'}));
+ todayRows('sfc_production_samples').filter(x=>x.status==='approved').forEach(x=>candidates.push({at:x.managerApprovedAt||x.updatedAt||x.submittedAt,by:x.managerApprovedBy||'Manager',kind:'Approved Production'}));
+ const valid=candidates.filter(x=>x.at&&Number.isFinite(Date.parse(x.at))).sort((x,y)=>Date.parse(y.at)-Date.parse(x.at));
+ return valid[0]||null;
+}
+function updateDashboardSummary(){
+ const info=latestReportUpdate(),status=document.getElementById('dashboardReportStatus'),time=document.getElementById('dashboardLastUpdated'),by=document.getElementById('dashboardLastUpdatedBy');
+ if(status)status.textContent=info?(info.kind==='Approved Production'?'Updated · Approved':'Updated'):'Awaiting entries';
+ if(time)time.textContent=info?new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(info.at)):'Not updated';
+ if(by)by.textContent=info?'By '+info.by:'No entries submitted yet';
+}
 function renderUnifiedDailyTable(root,forceView=false){
  const role=selectedPath[selectedPath.length-1]||'Management',unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'',shift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'';
  const godown=!forceView&&role==='Godown',salesMode=!forceView&&role==='Sales',production=!forceView&&role==='Shift Incharge',editable=godown||salesMode||production;
- makeHead(root,editable?(godown?'GODOWN · OPENING':salesMode?'SALES · ENTRY':'PRODUCTION · '+unit+' · '+shift):'DAILY OPERATIONS',editable?'Shared Daily Table':'Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
- makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView)});
- const data=feedData[activeFeed],van=activeFeed==='Vannamei',rows=todayRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
- const salesFor=item=>rows.filter(x=>x.item===item).reduce((s,x)=>s+num(x.quantity),0),inputs=[];
- const wrap=document.createElement('div');wrap.className='feed-table-wrap';const table=document.createElement('table');table.className='feed-table';
+ makeHead(root,editable?(godown?'GODOWN · OPENING':salesMode?'SALES · ENTRY':'PRODUCTION · '+unit+' · '+shift):'DAILY OPERATIONS',editable?'Today’s Entry':'Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
+ makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
+ const data=feedData[activeFeed],van=activeFeed==='Vannamei',salesRows=todayRows('sfc_sales_samples').filter(x=>x.feed===activeFeed);
+ const salesFor=item=>salesRows.filter(x=>x.item===item).reduce((sum,x)=>sum+num(x.quantity),0);
+ const inputs=[],wrap=document.createElement('div');wrap.className='feed-table-wrap';
+ const table=document.createElement('table');table.className='feed-table';
  const heads=van?['Item','U1 Opening (MT)','U2 Opening (MT)','U1 Production (MT)','U2 Production (MT)','U3 Production (MT)','Sale (MT)','Closing (MT)']:['Item','Opening (MT)','Production (MT)','Sale (MT)','Closing (MT)'];
- const thead=document.createElement('thead'),hr=document.createElement('tr');heads.forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th)});thead.append(hr);table.append(thead);
- const body=document.createElement('tbody'),stockRows=todayRows('sfc_stock_samples').filter(x=>x.feed===activeFeed),latestStock=stockRows.slice(-1)[0];
+ const thead=document.createElement('thead'),hr=document.createElement('tr');heads.forEach(label=>{const th=document.createElement('th');th.textContent=label;hr.append(th);});thead.append(hr);table.append(thead);
+ const body=document.createElement('tbody');
  const returned=production?todayRows('sfc_production_samples').filter(x=>x.feed===activeFeed&&x.unit===unit&&x.shift===shift&&x.status==='returned_to_shift').slice(-1)[0]:null;
- const cell=(tr,val,canEdit,item,key)=>{const td=document.createElement('td');if(canEdit){const i=document.createElement('input');i.type='number';i.min='0';i.step='0.001';i.inputMode='decimal';i.className='qty-input';i.dataset.item=item;i.dataset.key=key;i.value=val?String(val):'';i.placeholder='0.000';inputs.push(i);td.append(i);}else td.textContent=num(val).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(td);};
+ const cell=(tr,value,canEdit,item,key)=>{const td=document.createElement('td');if(canEdit){const input=document.createElement('input');input.type='number';input.min='0';input.step='0.001';input.inputMode='decimal';input.className='qty-input';input.dataset.item=item;input.dataset.key=key;input.value=value!==''&&value!=null?String(value):'';input.placeholder='0.000';inputs.push(input);td.append(input);}else td.textContent=num(value).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(td);};
  data.items.forEach(item=>{
-  const o=getOpening(activeFeed,item),p=getProduction(activeFeed,item),s=salesFor(item),tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;tr.append(th);
-  if(van){cell(tr,o.u1,godown,item,'u1Opening');cell(tr,o.u2,godown,item,'u2Opening');cell(tr,production&&unit==='Unit 1'?(returned?.values?.[item]??''):p.u1,production&&unit==='Unit 1',item,'u1Production');cell(tr,production&&unit==='Unit 2'?(returned?.values?.[item]??''):p.u2,production&&unit==='Unit 2',item,'u2Production');cell(tr,production&&unit==='Unit 3'?(returned?.values?.[item]??''):p.u3,production&&unit==='Unit 3',item,'u3Production');}
-  else{cell(tr,o.total,godown,item,'opening');cell(tr,production?(returned?.values?.[item]??''):p.total,production,item,'production');}
-  cell(tr,s,salesMode,item,'sale');const td=document.createElement('td');td.className='closing-value';td.textContent=(o.total+p.total-s).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(td);body.append(tr);
+  const opening=getOpening(activeFeed,item),productionData=getProduction(activeFeed,item),sale=salesFor(item),tr=document.createElement('tr'),th=document.createElement('th');th.scope='row';th.textContent=item;tr.append(th);
+  if(van){cell(tr,opening.u1,godown,item,'u1Opening');cell(tr,opening.u2,godown,item,'u2Opening');cell(tr,production&&unit==='Unit 1'?(returned?.values?.[item]??''):productionData.u1,production&&unit==='Unit 1',item,'u1Production');cell(tr,production&&unit==='Unit 2'?(returned?.values?.[item]??''):productionData.u2,production&&unit==='Unit 2',item,'u2Production');cell(tr,production&&unit==='Unit 3'?(returned?.values?.[item]??''):productionData.u3,production&&unit==='Unit 3',item,'u3Production');}
+  else{cell(tr,opening.total,godown,item,'opening');cell(tr,production?(returned?.values?.[item]??''):productionData.total,production,item,'production');}
+  cell(tr,sale,salesMode,item,'sale');const closing=document.createElement('td');closing.className='closing-value';closing.textContent=(opening.total+productionData.total-sale).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});tr.append(closing);body.append(tr);
  });
- table.append(body);wrap.append(table);root.append(wrap);
- if(!editable){const n=document.createElement('p');n.className='report-footnote';n.textContent='View only · Production appears after Manager approval. All quantities are in MT.';root.append(n);return;}
- const form=document.createElement('form');form.className='entry-submit';form.innerHTML='<div class="field-grid"><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Entry Date</label><input name="entryDate" type="date" required></div></div><button class="primary-btn" type="submit">Save Entry →</button><p class="save-feedback" aria-live="polite"></p>';form.elements.entryDate.value=dayKey;form.elements.entryDate.readOnly=true;
- if(returned){form.elements.employee.value=returned.employee||'';inputs.forEach(i=>{const v=returned.values?.[i.dataset.item];if(v!=null)i.value=v;});}
+ table.append(body);wrap.append(table);
+ if(!editable){root.append(wrap);const note=document.createElement('p');note.className='report-footnote';note.textContent='View only · Production appears after Manager approval. All quantities are in MT.';root.append(note);return;}
+ const form=document.createElement('form');form.className='entry-submit';
+ form.innerHTML='<div class="entry-form-heading"><b>Entry Details</b><span>Only your permitted fields are editable</span></div><div class="field-grid"><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Entry Date</label><input name="entryDate" type="date" required></div></div>';
+ form.elements.entryDate.value=dayKey;form.elements.entryDate.readOnly=true;form.append(wrap);
+ const submit=document.createElement('button');submit.className='primary-btn';submit.type='submit';submit.textContent=godown?'Submit Opening Stock →':salesMode?'Submit Sales →':'Submit Production to General →';
+ const feedback=document.createElement('p');feedback.className='save-feedback';feedback.setAttribute('aria-live','polite');form.append(submit,feedback);
+ if(returned){form.elements.employee.value=returned.employee||'';inputs.forEach(input=>{const value=returned.values?.[input.dataset.item];if(value!=null)input.value=value;});}
  form.onsubmit=e=>{
-  e.preventDefault();if(!inputs.some(i=>i.value!=='')){form.querySelector('.save-feedback').textContent='Please enter at least one quantity.';return;}
-  const employee=form.elements.employee.value.trim(),date=form.elements.entryDate.value;
-  if(godown){
-   const values={};data.items.forEach(item=>{values[item]=van?{u1:num(inputs.find(i=>i.dataset.item===item&&i.dataset.key==='u1Opening')?.value),u2:num(inputs.find(i=>i.dataset.item===item&&i.dataset.key==='u2Opening')?.value)}:{opening:num(inputs.find(i=>i.dataset.item===item&&i.dataset.key==='opening')?.value)};});
-   const old=todayRows('sfc_stock_samples').filter(x=>x.feed===activeFeed).slice(-1)[0],rec={date,feed:activeFeed,employee,values,submittedAt:new Date().toISOString()};
-   if(old)updateRecord('sfc_stock_samples',old.recordId,rec);else saveRecord('sfc_stock_samples',rec);
-  }else if(salesMode){
-   data.items.forEach(item=>{const i=inputs.find(x=>x.dataset.item===item);if(!i||i.value==='')return;const delta=num(i.value)-salesFor(item);if(Math.abs(delta)>0.000001)saveRecord('sfc_sales_samples',{date,feed:activeFeed,item,quantity:delta,employee,adjustment:true,submittedAt:new Date().toISOString()});});
-  }else{
-   const values={};data.items.forEach(item=>{const i=inputs.find(x=>x.dataset.item===item);values[item]=i&&i.value!==''?num(i.value):null;});
-   const rec={date,feed:activeFeed,unit,shift,employee,values,status:'submitted_to_general',submittedAt:new Date().toISOString()};
-   if(returned)updateRecord('sfc_production_samples',returned.recordId,rec);else saveRecord('sfc_production_samples',rec);
-  }
-  const message=godown?'Opening stock saved.':salesMode?'Daily sales totals updated.':'Production submitted to General Incharge for review.';
-  root.innerHTML='';renderUnifiedDailyTable(root,forceView);const msg=document.createElement('p');msg.className='save-feedback';msg.textContent=message;root.append(msg);
+  e.preventDefault();if(!inputs.some(input=>input.value!=='')){feedback.textContent='Please enter at least one quantity.';return;}
+  const employee=form.elements.employee.value.trim(),date=form.elements.entryDate.value,stamp=new Date().toISOString();
+  if(godown){const values={};data.items.forEach(item=>{values[item]=van?{u1:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u1Opening')?.value),u2:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='u2Opening')?.value)}:{opening:num(inputs.find(x=>x.dataset.item===item&&x.dataset.key==='opening')?.value)};});const old=todayRows('sfc_stock_samples').filter(x=>x.feed===activeFeed).slice(-1)[0],record={date,feed:activeFeed,employee,values,submittedAt:stamp,updatedAt:stamp};if(old)updateRecord('sfc_stock_samples',old.recordId,record);else saveRecord('sfc_stock_samples',record);}
+  else if(salesMode){data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);if(!input||input.value==='')return;const delta=num(input.value)-salesFor(item);if(Math.abs(delta)>0.000001)saveRecord('sfc_sales_samples',{date,feed:activeFeed,item,quantity:delta,employee,adjustment:true,submittedAt:stamp,updatedAt:stamp});});}
+  else{const values={};data.items.forEach(item=>{const input=inputs.find(x=>x.dataset.item===item);values[item]=input&&input.value!==''?num(input.value):null;});const record={date,feed:activeFeed,unit,shift,employee,values,status:'submitted_to_general',submittedAt:stamp,updatedAt:stamp};if(returned)updateRecord('sfc_production_samples',returned.recordId,record);else saveRecord('sfc_production_samples',record);}
+  const message=godown?'Opening stock submitted.':salesMode?'Sales totals updated.':'Production submitted to General Incharge for review.';
+  root.innerHTML='';renderUnifiedDailyTable(root,false);updateDashboardSummary();const homeReport=document.getElementById('homeDayReport');if(homeReport){homeReport.innerHTML='';renderUnifiedDailyTable(homeReport,true);}const success=document.createElement('p');success.className='save-feedback';success.textContent=message;root.append(success);
  };
- root.append(form);const note=document.createElement('p');note.className='report-footnote';note.textContent=godown?'Only Opening columns are editable.':salesMode?'Only Sales column is editable; table values are daily totals.':'Only your assigned Unit production column is editable. Manager approval is required before it appears in the main report.';root.append(note);
+ root.append(form);const note=document.createElement('p');note.className='report-footnote';note.textContent=godown?'Only Opening columns are editable.':salesMode?'Enter the updated daily sales totals; only Sales columns are editable.':'Only your assigned Unit and Shift production columns are editable. Manager approval is required before production appears in Day Report.';root.append(note);
 }
 function renderDailyReport(root){renderUnifiedDailyTable(root,true);}
 function renderProductionEntry(root,title){
