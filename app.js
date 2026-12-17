@@ -23,7 +23,8 @@ const feedData={
 };
 let activeFeed='Vannamei';
 const readRecords=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return[]}};
-const saveRecord=(key,record)=>{const rows=readRecords(key);rows.push(record);localStorage.setItem(key,JSON.stringify(rows))};
+const saveRecord=(key,record)=>{const rows=readRecords(key);rows.push({...record,recordId:record.recordId||('r'+Date.now()+'_'+Math.random().toString(36).slice(2,7))});localStorage.setItem(key,JSON.stringify(rows))};
+const updateRecord=(key,recordId,patch)=>{const rows=readRecords(key),i=rows.findIndex(x=>x.recordId===recordId);if(i<0)return false;rows[i]={...rows[i],...patch,updatedAt:new Date().toISOString()};localStorage.setItem(key,JSON.stringify(rows));return true;};
 const todayRows=key=>readRecords(key).filter(x=>x.date===dayKey);
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
 function showRole(){roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;}
@@ -89,7 +90,7 @@ function getProduction(feed,item){
 function getSales(feed,item){return todayRows('sfc_sales_samples').filter(x=>x.feed===feed&&x.item===item).reduce((s,x)=>s+num(x.quantity),0)}
 function renderDailyReport(root){
  makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','Opening + Production − Sale = Closing');
- makeFeedSwitch(root,feed=>{activeFeed=feed;renderDailyReport(root)});
+ makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderDailyReport(root)});
  const data=feedData[activeFeed],wrap=document.createElement('div');wrap.className='feed-table-wrap';
  const table=document.createElement('table');table.className='feed-table';
  const headers=activeFeed==='Vannamei'?['Item','U1 Opening','U2 Opening','U1 Production','U2 Production','U3 Production','Sale','Closing']:['Item','Opening','Production','Sale','Closing'];
@@ -106,7 +107,7 @@ function renderDailyReport(root){
 function renderProductionEntry(root,title){
  const unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'Unit 1',savedShift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'';
  makeHead(root,'PRODUCTION ENTRY','Feed-wise Production','Enter production quantities for your assigned unit.');
- makeFeedSwitch(root,feed=>{activeFeed=feed;renderProductionEntry(root,title)});
+ makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderProductionEntry(root,title)});
  const data=feedData[activeFeed];
  const meta=document.createElement('div');meta.className='feed-context';meta.textContent=activeFeed+' Feed  ·  '+unit+(savedShift?' · '+savedShift:'');root.append(meta);
  const wrap=document.createElement('div');wrap.className='feed-table-wrap';const table=document.createElement('table');table.className='feed-table';
@@ -120,7 +121,7 @@ function renderProductionEntry(root,title){
 }
 function renderStockEntry(root){
  makeHead(root,'GODOWN','Opening Stock Entry','Enter the day opening stock by feed and item.');
- makeFeedSwitch(root,feed=>{activeFeed=feed;renderStockEntry(root)});
+ makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderStockEntry(root)});
  const data=feedData[activeFeed],van=activeFeed==='Vannamei';
  const wrap=document.createElement('div');wrap.className='feed-table-wrap';const table=document.createElement('table');table.className='feed-table';
  const hr=document.createElement('tr');(van?['Item','Unit 1 Opening','Unit 2 Opening']:['Item','Opening Stock']).forEach(x=>{const th=document.createElement('th');th.textContent=x;hr.append(th)});const thead=document.createElement('thead');thead.append(hr);table.append(thead);
@@ -132,7 +133,7 @@ function renderStockEntry(root){
 }
 function renderSalesEntry(root){
  makeHead(root,'SALES','Sales Transaction','Record each sale separately. Daily totals update automatically.');
- makeFeedSwitch(root,feed=>{activeFeed=feed;renderSalesEntry(root)});
+ makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderSalesEntry(root)});
  const form=document.createElement('form');form.className='entry-submit';
  const items=feedData[activeFeed].items;
  form.innerHTML='<div class="field-grid"><div class="field"><label>Item</label><select name="item" required></select></div><div class="field"><label>Quantity Sold</label><input name="quantity" type="number" min="0.01" step="any" required placeholder="Enter quantity"></div><div class="field"><label>Employee Name</label><input name="employee" required placeholder="Enter your name"></div><div class="field"><label>Sale Date</label><input name="saleDate" type="date" required></div></div><button class="primary-btn" type="submit">Save Sales Transaction →</button><p class="save-feedback" aria-live="polite"></p>';
