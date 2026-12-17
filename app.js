@@ -18,8 +18,8 @@ const workspaceByRole={
  'General Incharge':[['Shift Report','Review all Unit & Shift production reports','▥'],['Production Reports','View production reports','▤'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧'],['Corrections','Review returned entries and corrections','↻']],
  'Shift Incharge':[['My Shift Report','View your Unit & Shift production reports','▥'],['Power Reports','Daily and Monthly Power Reports','ϟ'],['Monthly Reports File','Monthly Sales + Stock report archive','▧']],
  Electrical:[['Daily Power Report Entry','Submit today’s Electrical readings','ϟ'],['Power Reports','Daily and Monthly Power Reports','ϟ']],
- Godown:[['Daily Opening Report','View daily opening stock entries','▤'],['Stock Entry','Submit opening stock','＋']],
- Sales:[['Daily Sales Report','View daily sales entries','▤'],['Sales Entry','Submit daily sales','＋']]
+ Godown:[['Opening Stock Update','Update day-wise opening stock','＋']],
+ Sales:[['Day-wise Stock Update','Update daily sales quantities in the stock report','↻']]
 };
 const feedData={
  Vannamei:{items:['1C','2C','2P','3S','3SP','3P','4S','4M'],columns:['Unit 1 Opening','Unit 2 Opening','Unit 1 Production','Unit 2 Production','Unit 3 Production','Sale','Closing'],production:[2,3,4]},
@@ -829,12 +829,10 @@ function openDetail(title,desc){
  const content=document.getElementById('detailContent');content.innerHTML='';
  if(title==='Power Reports'){renderPowerReportsHub(content);return;}
  if(title==='Monthly Reports File'){renderMonthlyFile(content);return;}
- if(title==='Daily Opening Report'){renderFactoryDaily(content,'stock');return;}
- if(title==='Daily Sales Report'){renderFactoryDaily(content,'sales');return;}
  if(title==='Production Reports'){renderShiftReports(content);return;}
  if(title==='My Shift Report'){renderMyShiftReports(content);return;}
- if(title==='Stock Entry'){renderUnifiedDailyTable(content,false);return;}
- if(title==='Sales Entry'){renderUnifiedDailyTable(content,false);return;}
+ if(title==='Opening Stock Update'){renderStockEntry(content);return;}
+ if(title==='Day-wise Stock Update'){renderUnifiedDailyTable(content,false);return;}
  if(title==='Daily Power Report Entry'||title==='Power Report Entry'){renderPowerEntry(content);return;}
  if(title==='Daily Power Reports'){renderPowerReportList(content,'daily');return;}
  if(title==='Monthly Power Reports'){renderPowerReportList(content,'monthly');return;}
