@@ -182,9 +182,14 @@ function latestReportUpdate(){
 }
 function updateDashboardSummary(){
  const info=latestReportUpdate(),status=document.getElementById('dashboardReportStatus'),time=document.getElementById('dashboardLastUpdated'),by=document.getElementById('dashboardLastUpdatedBy');
- if(status)status.textContent=info?(info.kind==='Approved Production'?'Updated · Approved':'Updated'):'Awaiting entries';
+ const productionRows=todayRows('sfc_production_samples');
+ const managerPending=productionRows.some(x=>x.status==='pending_manager');
+ const generalPending=productionRows.some(x=>['submitted_to_general','reviewed_by_general'].includes(x.status||'submitted_to_general'));
+ const hasApproved=productionRows.some(x=>x.status==='approved');
+ const statusText=managerPending?'Manager Approval Pending':generalPending?'Shift Review Pending':hasApproved?'Approved':info?'Updated':'Awaiting entries';
+ if(status)status.textContent=statusText;
  if(time)time.textContent=info?new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(info.at)):'Not updated';
- if(by)by.textContent=info?'By '+info.by:'No entries submitted yet';
+ if(by)by.textContent=info?'Last updated by '+info.by:'No entries submitted yet';
 }
 function renderUnifiedDailyTable(root,forceView=false){
  const role=selectedPath[selectedPath.length-1]||'Management',unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'',shift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'';
