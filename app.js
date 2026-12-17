@@ -8,10 +8,10 @@ const today=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'n
 const dayKey=new Date().toLocaleDateString('en-CA');
 
 const workspaceByRole={
- Management:[['Final Daily Report','View approved production, stock and sales summary','▥'],['Power Report','Electrical daily power summary','ϟ'],['Department Overview','View department status','◫']],
- Manager:[['Production Approval','Review consolidated production and approval status','✓'],['All Power Reports','Daily Electrical reports and monthly summaries','ϟ']],
- 'General Incharge':[['All Power Reports','Daily Electrical reports and monthly summaries','ϟ'],['Corrections','Review returned entries and corrections','↻']],
- 'Shift Incharge':[['All Power Reports','Daily Electrical reports and monthly summaries','ϟ']],
+ Management:[['Final Daily Report','View approved production, stock and sales summary','▥'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Department Overview','View department status','◫']],
+ Manager:[['Production Approval','Review consolidated production and approval status','✓'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥']],
+ 'General Incharge':[['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥'],['Corrections','Review returned entries and corrections','↻']],
+ 'Shift Incharge':[['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥']],
  Electrical:[['Daily Power Report Entry','Submit today’s Electrical readings','ϟ'],['Daily Power Reports','View submitted day-wise reports','▤'],['Monthly Power Reports','View monthly consolidated summaries','▥']],
  Godown:[],
  Sales:[]
