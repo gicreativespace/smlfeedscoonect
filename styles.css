@@ -1472,3 +1472,31 @@ main{padding-bottom:66px!important}
   #roleScreen .leadership-grid,#roleScreen #roleGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:8px!important}
   #roleScreen .role-card{height:auto!important;min-height:112px!important;padding:12px 8px!important}
 }
+
+/* Mobile Home v78: override the higher-specificity legacy v70 display rules.
+   v77 sizing was being bypassed because these containers remained block elements. */
+@media (max-width:720px) and (min-height:700px){
+  #roleScreen.screen:not([hidden]) .role-panel{
+    display:flex!important;flex-direction:column!important;flex:1 1 auto!important;
+    min-height:0!important;height:auto!important;gap:8px!important;overflow:hidden!important;
+  }
+  #roleScreen.screen:not([hidden]) .section-role-group{
+    display:flex!important;flex-direction:column!important;min-height:0!important;
+    width:100%!important;margin:0!important;overflow:visible!important;
+  }
+  #roleScreen.screen:not([hidden]) .leadership-group{flex:1 1 0!important}
+  #roleScreen.screen:not([hidden]) .operations-group{flex:2 1 0!important}
+  #roleScreen.screen:not([hidden]) .leadership-grid,
+  #roleScreen.screen:not([hidden]) #roleGrid{
+    display:grid!important;flex:1 1 auto!important;min-height:0!important;
+    height:auto!important;width:100%!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+  }
+  #roleScreen.screen:not([hidden]) .leadership-grid{grid-template-rows:minmax(0,1fr)!important}
+  #roleScreen.screen:not([hidden]) #roleGrid{grid-template-rows:repeat(2,minmax(0,1fr))!important}
+  #roleScreen.screen:not([hidden]) .role-card{
+    display:flex!important;flex-direction:column!important;justify-content:center!important;
+    align-items:center!important;width:100%!important;height:100%!important;
+    min-height:0!important;max-height:none!important;padding:10px 8px!important;
+  }
+}
