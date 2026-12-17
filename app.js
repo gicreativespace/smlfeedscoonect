@@ -3,6 +3,21 @@ const dashboardScreen=document.getElementById('dashboardScreen');
 const detailScreen=document.getElementById('detailScreen');
 const subRoleArea=document.getElementById('subRoleArea');
 const workspaceGrid=document.getElementById('workspaceGrid');
+
+/* Single source of truth for visible app screens.
+   Inline important display + hidden + inert prevents legacy responsive CSS
+   from allowing an inactive screen to remain visible or interactive. */
+function setActiveScreen(activeScreen){
+ [roleScreen,dashboardScreen,detailScreen].forEach(screen=>{
+  const active=screen===activeScreen;
+  screen.hidden=!active;
+  screen.style.setProperty('display',active?'block':'none','important');
+  screen.setAttribute('aria-hidden',String(!active));
+  screen.inert=!active;
+ });
+ window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+
 let selectedPath=[];
 const today=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
 const dayKey=new Date().toLocaleDateString('en-CA');
@@ -31,7 +46,7 @@ const saveRecord=(key,record)=>{const rows=readRecords(key);rows.push({...record
 const updateRecord=(key,recordId,patch)=>{const rows=readRecords(key),i=rows.findIndex(x=>x.recordId===recordId);if(i<0)return false;rows[i]={...rows[i],...patch,updatedAt:new Date().toISOString()};localStorage.setItem(key,JSON.stringify(rows));return true;};
 const todayRows=key=>readRecords(key).filter(x=>x.date===dayKey);
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
-function showRole(){roleScreen.classList.remove('showing-subrole');roleScreen.hidden=false;dashboardScreen.hidden=true;detailScreen.hidden=true;subRoleArea.hidden=true;subRoleArea.innerHTML='';const grid=document.getElementById('roleGrid');if(grid)grid.hidden=false;const leadership=document.querySelector('.leadership-group');if(leadership)leadership.hidden=false;const operations=document.querySelector('.operations-group');if(operations)operations.hidden=false;document.querySelectorAll('.role-card').forEach(card=>card.disabled=false);}
+function showRole(){roleScreen.classList.remove('showing-subrole');setActiveScreen(roleScreen);subRoleArea.hidden=true;subRoleArea.innerHTML='';const grid=document.getElementById('roleGrid');if(grid)grid.hidden=false;const leadership=document.querySelector('.leadership-group');if(leadership)leadership.hidden=false;const operations=document.querySelector('.operations-group');if(operations)operations.hidden=false;document.querySelectorAll('.role-card').forEach(card=>card.disabled=false);}
 function updatePowerSubmissionStatus(){const badge=document.getElementById('powerReportStatus');if(!badge)return;const submitted=readRecords('sfc_power_reports').some(r=>r.date===dayKey);badge.textContent=submitted?'Submitted':'Not Submitted';badge.className='power-status-badge '+(submitted?'is-submitted':'is-pending');}
 function updatePowerDashboardClock(){
  const dateNode=document.getElementById('powerTodayDate'),timeNode=document.getElementById('powerTodayTime');
@@ -40,7 +55,7 @@ function updatePowerDashboardClock(){
 }
 updatePowerDashboardClock();setInterval(updatePowerDashboardClock,1000);
 function showDashboard(){
- roleScreen.classList.remove('showing-subrole');roleScreen.hidden=true;dashboardScreen.hidden=false;detailScreen.hidden=true;
+ roleScreen.classList.remove('showing-subrole');setActiveScreen(dashboardScreen);
  const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':selectedPath.includes('General Incharge')?'General Incharge':selectedPath[selectedPath.length-1];
  document.getElementById('dashboardTitle').textContent=role+' Dashboard';
  document.getElementById('rolePath').textContent=selectedPath.join('  ›  ');
@@ -793,7 +808,7 @@ function renderPowerReportsHub(root){
 }
 
 function openDetail(title,desc){
- dashboardScreen.hidden=true;detailScreen.hidden=false;
+ setActiveScreen(detailScreen);
  document.getElementById('detailTitle').textContent=title;document.getElementById('detailSubtitle').textContent=desc;
  const content=document.getElementById('detailContent');content.innerHTML='';
  if(title==='Power Reports'){renderPowerReportList(content,'combined');return;}
