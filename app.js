@@ -344,11 +344,11 @@ function renderUnifiedDailyTable(root,forceView=false){
  const selectedShift=shiftProduction?savedDailyShift:(selectedPath.find(x=>/^Shift [123]$/.test(x))||'');
  const production=shiftProduction||generalProduction||managerProduction;
  const editable=godown||salesMode||production;
- makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Approved Production − Sale = Closing');
+ makeHead(root,'DAILY OPERATIONS','Feed-wise Daily Report','All quantities in MT · Opening + Production − Sale = Closing');
  if(forceView&&['Godown','Sales','Shift Incharge','General Incharge','Manager'].includes(role)){
   const entry=document.createElement('button');entry.type='button';entry.className='entry-icon-btn';entry.innerHTML='<span aria-hidden="true">✎</span><b>Entry</b>';
   entry.setAttribute('aria-label','Open role-specific entry');
-  entry.onclick=()=>{if(role==='Manager'){openDetail('Production Updates','View and edit live production entries');return;}openDetail('Role Entry','Update only the fields permitted for your role');};
+  entry.onclick=()=>openDetail('Role Entry','Update Production directly for all Units');
   root.append(entry);
  }
  makeFeedSwitch(root,feed=>{activeFeed=feed;root.innerHTML='';renderUnifiedDailyTable(root,forceView);});
