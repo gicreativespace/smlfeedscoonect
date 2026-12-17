@@ -659,3 +659,26 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const btn=document.getElementById('installBtn');btn.hidden=false;btn.onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();deferredPrompt=null;btn.hidden=true;};});
 try{const saved=JSON.parse(localStorage.getItem('sfc_last_role')||'null');if(Array.isArray(saved)&&saved.length){selectedPath=saved;showDashboard();}}catch(e){localStorage.removeItem('sfc_last_role');}
+
+/* GI Creative Space credit popup */
+(function initGICredits(){
+ const modal=document.getElementById('giModal');
+ if(!modal)return;
+ let lastTrigger=null;
+ const open=trigger=>{
+  lastTrigger=trigger||document.activeElement;
+  modal.hidden=false;
+  document.body.classList.add('gi-modal-open');
+  const close=modal.querySelector('[data-close-gi]');
+  if(close)close.focus();
+ };
+ const close=()=>{
+  modal.hidden=true;
+  document.body.classList.remove('gi-modal-open');
+  if(lastTrigger&&typeof lastTrigger.focus==='function')lastTrigger.focus();
+ };
+ document.querySelectorAll('[data-open-gi]').forEach(btn=>btn.addEventListener('click',()=>open(btn)));
+ modal.querySelectorAll('[data-close-gi]').forEach(btn=>btn.addEventListener('click',close));
+ modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)close();});
+})();
