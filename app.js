@@ -6,9 +6,6 @@ const workspaceGrid=document.getElementById('workspaceGrid');
 let selectedPath=[];
 const today=new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date());
 const dayKey=new Date().toLocaleDateString('en-CA');
-document.getElementById('todayDate').textContent=today;
-function updateTodayClock(){const node=document.getElementById('todayTime');if(node)node.textContent=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(new Date());}
-updateTodayClock();setInterval(updateTodayClock,1000);
 
 const workspaceByRole={
  Management:[['Final Daily Report','View approved production, stock and sales summary','▥'],['Power Report','Electrical daily power summary','ϟ'],['Department Overview','View department status','◫']],
