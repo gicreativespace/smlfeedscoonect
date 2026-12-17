@@ -1427,3 +1427,32 @@ main{padding-bottom:66px!important}
   font-variant-numeric:tabular-nums;
  }
 }
+
+/* v84: desktop role-card typography only. Preserve the PC home structure,
+   grid columns, header, footer, and all mobile sizing. */
+@media(min-width:721px){
+ #roleScreen.screen:not([hidden]):not(.showing-subrole) .role-card{
+  min-height:158px!important;
+  padding:20px!important;
+  gap:9px!important;
+ }
+ #roleScreen.screen:not([hidden]):not(.showing-subrole) .role-card .role-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 48px!important;
+  width:48px!important;
+  height:48px!important;
+  border-radius:14px!important;
+  font-size:28px!important;
+  line-height:1!important;
+ }
+ #roleScreen.screen:not([hidden]):not(.showing-subrole) .role-card b{
+  font-size:19px!important;
+  line-height:1.18!important;
+  font-weight:850!important;
+ }
+ #roleScreen.screen:not([hidden]):not(.showing-subrole) .role-card small{
+  font-size:13px!important;
+  line-height:1.25!important;
+ }
+}
