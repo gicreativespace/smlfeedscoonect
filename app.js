@@ -219,15 +219,50 @@ function renderLastUpdated(root){
  wrap.append(grid);root.append(wrap);
 }
 function updateDashboardSummary(){
- const info=latestReportUpdate(),status=document.getElementById('dashboardReportStatus'),time=document.getElementById('dashboardLastUpdated'),by=document.getElementById('dashboardLastUpdatedBy');
+ const list=document.getElementById('dashboardEntryStatusList');
+ const salesStatus=document.getElementById('dashboardSalesStatus');
+ const salesUpdatedBy=document.getElementById('dashboardSalesUpdatedBy');
+ const stockRows=todayRows('sfc_stock_samples');
  const productionRows=todayRows('sfc_production_samples');
- const managerPending=productionRows.some(x=>x.status==='pending_manager');
- const generalPending=productionRows.some(x=>['submitted_to_general','reviewed_by_general'].includes(x.status||'submitted_to_general'));
- const hasApproved=productionRows.some(x=>x.status==='approved');
- const statusText=managerPending?'Manager Approval Pending':generalPending?'Shift Review Pending':hasApproved?'Approved':info?'Updated':'Awaiting entries';
- if(status)status.textContent=statusText;
- if(time)time.textContent=info?new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(info.at)):'Not updated';
- if(by)by.textContent=info?'Last updated by '+info.by:'No entries submitted yet';
+ if(list){
+  list.innerHTML='';
+  const addStatus=(label,state)=>{
+   const row=document.createElement('div');row.className='entry-status-row';
+   const name=document.createElement('span');name.textContent=label;
+   const badge=document.createElement('b');badge.className='entry-status-badge '+(state==='Completed'?'is-complete':state==='Pending'?'is-pending':state==='Returned'?'is-returned':'is-waiting');badge.textContent=state;
+   row.append(name,badge);list.append(row);
+  };
+  ['Vannamei','Monodon'].forEach(feed=>{
+   const exists=stockRows.some(x=>x.feed===feed);
+   addStatus('Godown · '+feed,exists?'Completed':'Pending');
+  });
+  ['Unit 1','Unit 2','Unit 3'].forEach(unit=>{
+   ['Shift 1','Shift 2','Shift 3'].forEach(shift=>{
+    const reports=productionRows.filter(x=>x.unit===unit&&x.shift===shift);
+    let state='Pending';
+    if(reports.length){
+     const states=reports.map(x=>x.status||'submitted_to_general');
+     if(states.includes('returned_to_shift'))state='Returned';
+     else if(states.includes('pending_manager'))state='Approval Waiting';
+     else if(states.includes('submitted_to_general'))state='Review Waiting';
+     else if(states.every(x=>x==='approved'))state='Completed';
+     else if(states.includes('reviewed_by_general'))state='Approval Waiting';
+     else state='In Progress';
+    }
+    addStatus(unit+' · '+shift,state);
+   });
+  });
+ }
+ const salesRows=todayRows('sfc_sales_samples');
+ const latest=salesRows.slice().sort((a,b)=>(Date.parse(b.updatedAt||b.submittedAt)||0)-(Date.parse(a.updatedAt||a.submittedAt)||0))[0];
+ if(salesStatus)salesStatus.textContent=latest?'Submitted':'Not Submitted';
+ if(salesUpdatedBy){
+  if(latest){
+   const stamp=latest.updatedAt||latest.submittedAt;
+   const timeText=stamp?new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date(stamp)):'Time unavailable';
+   salesUpdatedBy.textContent=(latest.feed||'Sales')+' · '+(latest.employee||'Sales team')+' · '+timeText;
+  }else salesUpdatedBy.textContent='No sales entry submitted yet';
+ }
 }
 function renderUnifiedDailyTable(root,forceView=false){
  const role=selectedPath.includes('Shift Incharge')?'Shift Incharge':(selectedPath[selectedPath.length-1]||'Management'),unit=selectedPath.find(x=>/^Unit [123]$/.test(x))||'',shift=selectedPath.find(x=>/^Shift [123]$/.test(x))||'',employeeName=selectedPath.length>4?selectedPath[4]:'';
